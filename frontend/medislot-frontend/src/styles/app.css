@@ -1,0 +1,3 @@
+.app-sidebar { width: 230px; flex-shrink: 0; }
+.min-w-0 { min-width: 0; }
+.slot-btn { min-width: 92px; }
