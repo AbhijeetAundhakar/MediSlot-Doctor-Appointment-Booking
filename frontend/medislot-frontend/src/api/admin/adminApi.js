@@ -10,4 +10,7 @@ export const adminApi = {
         ...(q ? { q } : {}),
       },
     }),
+  listAvailability: (doctorId) => api.get(`/admin/doctors/${doctorId}/availability`),
+  createAvailability: (doctorId, body) => api.post(`/admin/doctors/${doctorId}/availability`, body),
+  deleteAvailability: (id) => api.delete(`/admin/availability/${id}`),
 };
