@@ -1,0 +1,26 @@
+package com.medislot.controller.admin;
+
+import com.medislot.dto.admin.CreateDoctorRequest;
+import com.medislot.dto.common.DoctorResponse;
+import com.medislot.service.admin.AdminDoctorService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/admin/doctors")
+@RequiredArgsConstructor
+public class AdminDoctorController {
+
+    private final AdminDoctorService adminDoctorService;
+
+    @PostMapping
+    public ResponseEntity<DoctorResponse> create(@Valid @RequestBody CreateDoctorRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(adminDoctorService.create(req));
+    }
+}
