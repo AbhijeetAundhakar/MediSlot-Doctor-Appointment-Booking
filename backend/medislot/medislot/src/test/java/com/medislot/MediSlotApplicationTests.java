@@ -1,13 +1,12 @@
-package com.medislot.medislot;
+package com.medislot;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MedislotApplicationTests {
+class MediSlotApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+    }
 }
