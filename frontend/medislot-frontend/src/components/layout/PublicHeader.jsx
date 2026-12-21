@@ -1,11 +1,9 @@
 import { Navbar, Container, Button } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function PublicHeader() {
   const { user, loading, logout } = useAuth();
-  const navigate = useNavigate();
-  const handleLogout = () => { logout(); navigate('/', { replace: true }); };
 
   return (
     <Navbar bg="white" className="border-bottom">
@@ -17,7 +15,7 @@ export default function PublicHeader() {
               {!user.mustChangePassword && (
                 <Button as={Link} to="/dashboard" size="sm" variant="primary">Dashboard</Button>
               )}
-              <Button size="sm" variant="outline-secondary" onClick={handleLogout}>Logout</Button>
+              <Button size="sm" variant="outline-secondary" onClick={logout}>Logout</Button>
             </>
           ) : (
             <>
