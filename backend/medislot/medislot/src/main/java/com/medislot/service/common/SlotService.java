@@ -10,5 +10,9 @@ public interface SlotService {
 
     List<SlotResponse> getSlots(Long doctorId, LocalDate date);
 
-    LocalTime requireValidSlot(Long doctorId, LocalDate date, LocalTime startTime);
+    /**
+     * Returns the end time of the slot that starts at {@code startTime},
+     * or throws BusinessRuleException when no weekly timing offers that slot.
+     */
+    LocalTime getSlotEndTime(Long doctorId, LocalDate date, LocalTime startTime);
 }

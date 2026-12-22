@@ -5,11 +5,9 @@ import com.medislot.entity.Appointment;
 import com.medislot.entity.Doctor;
 import com.medislot.entity.Patient;
 
-import java.time.format.DateTimeFormatter;
+import static com.medislot.util.TimeFormats.HOUR_MINUTE;
 
 public class AppointmentMapper {
-
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private AppointmentMapper() {
     }
@@ -33,8 +31,8 @@ public class AppointmentMapper {
         response.setDoctor(doctorSummary);
         response.setPatient(patientSummary);
         response.setAppointmentDate(appointment.getAppointmentDate().toString());
-        response.setStartTime(appointment.getStartTime().format(TIME));
-        response.setEndTime(appointment.getEndTime().format(TIME));
+        response.setStartTime(appointment.getStartTime().format(HOUR_MINUTE));
+        response.setEndTime(appointment.getEndTime().format(HOUR_MINUTE));
         response.setReason(appointment.getReason());
         response.setStatus(appointment.getStatus().name());
         response.setDoctorRemark(appointment.getDoctorRemark());

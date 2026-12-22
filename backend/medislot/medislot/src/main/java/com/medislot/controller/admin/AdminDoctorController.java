@@ -4,10 +4,9 @@ import com.medislot.dto.admin.CreateDoctorRequest;
 import com.medislot.dto.common.DoctorResponse;
 import com.medislot.dto.common.PageResponse;
 import com.medislot.service.admin.AdminDoctorService;
+import com.medislot.util.PageRequests;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,8 +33,6 @@ public class AdminDoctorController {
             @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        int safePage = Math.max(page, 0);
-        int safeSize = size < 1 ? 10 : Math.min(size, 50);
-        return adminDoctorService.list(q, PageRequest.of(safePage, safeSize, Sort.by("id").ascending()));
+        return adminDoctorService.list(q, PageRequests.sortedById(page, size));
     }
 }

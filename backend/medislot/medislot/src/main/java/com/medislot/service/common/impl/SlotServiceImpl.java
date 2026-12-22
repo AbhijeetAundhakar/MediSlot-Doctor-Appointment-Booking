@@ -18,17 +18,16 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.medislot.util.TimeFormats.HOUR_MINUTE;
+
 @Service
 @RequiredArgsConstructor
 public class SlotServiceImpl implements SlotService {
-
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private final DoctorRepository doctorRepo;
     private final DoctorAvailabilityRepository availabilityRepo;
@@ -39,29 +38,16 @@ public class SlotServiceImpl implements SlotService {
     @Transactional(readOnly = true)
     public List<SlotResponse> getSlots(Long doctorId, LocalDate date) {
         requireActiveDoctor(doctorId);
-        int dayOfWeek = date.getDayOfWeek().getValue();
-        List<DoctorAvailability> windows =
-                availabilityRepo.findByDoctorIdAndDayOfWeekAndActiveTrueOrderByStartTime(doctorId, (short) dayOfWeek);
-
-        Set<LocalTime> booked = new HashSet<>(
-                appointmentRepo.findStartTimes(doctorId, date, AppointmentStatus.CONFIRMED));
-
+        Set<LocalTime> bookedTimes = findBookedStartTimes(doctorId, date);
         LocalDateTime now = LocalDateTime.now(clock);
-        List<SlotResponse> slots = new ArrayList<>();
 
-        for (DoctorAvailability window : windows) {
-            int step = window.getSlotMinutes();
-            int endMin = window.getEndTime().toSecondOfDay() / 60;
-            for (int m = window.getStartTime().toSecondOfDay() / 60; m + step <= endMin; m += step) {
-                LocalTime start = LocalTime.ofSecondOfDay(m * 60L);
+        List<SlotResponse> slots = new ArrayList<>();
+        for (DoctorAvailability window : findTimingsForDay(doctorId, date)) {
+            for (LocalTime start : slotStartTimes(window)) {
                 if (LocalDateTime.of(date, start).isBefore(now)) {
                     continue;
                 }
-                LocalTime end = start.plusMinutes(step);
-                slots.add(new SlotResponse(
-                        start.format(TIME),
-                        end.format(TIME),
-                        booked.contains(start) ? SlotStatus.BOOKED.name() : SlotStatus.AVAILABLE.name()));
+                slots.add(toSlotResponse(start, window.getSlotMinutes(), bookedTimes));
             }
         }
         return slots;
@@ -69,26 +55,48 @@ public class SlotServiceImpl implements SlotService {
 
     @Override
     @Transactional(readOnly = true)
-    public LocalTime requireValidSlot(Long doctorId, LocalDate date, LocalTime startTime) {
-        requireActiveDoctor(doctorId);
-        int dayOfWeek = date.getDayOfWeek().getValue();
-        List<DoctorAvailability> windows =
-                availabilityRepo.findByDoctorIdAndDayOfWeekAndActiveTrueOrderByStartTime(doctorId, (short) dayOfWeek);
-
-        int startMin = startTime.toSecondOfDay() / 60;
-        for (DoctorAvailability window : windows) {
-            int windowStart = window.getStartTime().toSecondOfDay() / 60;
-            int windowEnd = window.getEndTime().toSecondOfDay() / 60;
-            int step = window.getSlotMinutes();
-            if (startMin >= windowStart && startMin + step <= windowEnd && (startMin - windowStart) % step == 0) {
-                return startTime.plusMinutes(step);
-            }
-        }
-        throw new BusinessRuleException("This slot is not available");
+    public LocalTime getSlotEndTime(Long doctorId, LocalDate date, LocalTime startTime) {
+        return findTimingsForDay(doctorId, date).stream()
+                .filter(window -> slotStartTimes(window).contains(startTime))
+                .findFirst()
+                .map(window -> startTime.plusMinutes(window.getSlotMinutes()))
+                .orElseThrow(() -> new BusinessRuleException("This slot is not available"));
     }
 
     private void requireActiveDoctor(Long doctorId) {
         doctorRepo.findActiveById(doctorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
+    }
+
+    private List<DoctorAvailability> findTimingsForDay(Long doctorId, LocalDate date) {
+        short dayOfWeek = (short) date.getDayOfWeek().getValue();
+        return availabilityRepo.findByDoctorIdAndDayOfWeekAndActiveTrueOrderByStartTime(doctorId, dayOfWeek);
+    }
+
+    private Set<LocalTime> findBookedStartTimes(Long doctorId, LocalDate date) {
+        return new HashSet<>(appointmentRepo.findStartTimes(doctorId, date, AppointmentStatus.CONFIRMED));
+    }
+
+    /** Start times of every full slot that fits inside the weekly timing window. */
+    private List<LocalTime> slotStartTimes(DoctorAvailability window) {
+        int step = window.getSlotMinutes();
+        int lastStart = toMinuteOfDay(window.getEndTime()) - step;
+        List<LocalTime> starts = new ArrayList<>();
+        for (int minute = toMinuteOfDay(window.getStartTime()); minute <= lastStart; minute += step) {
+            starts.add(LocalTime.ofSecondOfDay(minute * 60L));
+        }
+        return starts;
+    }
+
+    private SlotResponse toSlotResponse(LocalTime start, int slotMinutes, Set<LocalTime> bookedTimes) {
+        SlotStatus status = bookedTimes.contains(start) ? SlotStatus.BOOKED : SlotStatus.AVAILABLE;
+        return new SlotResponse(
+                start.format(HOUR_MINUTE),
+                start.plusMinutes(slotMinutes).format(HOUR_MINUTE),
+                status.name());
+    }
+
+    private static int toMinuteOfDay(LocalTime time) {
+        return time.toSecondOfDay() / 60;
     }
 }

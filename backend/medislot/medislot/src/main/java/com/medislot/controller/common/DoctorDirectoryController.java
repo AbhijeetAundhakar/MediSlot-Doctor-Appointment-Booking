@@ -5,9 +5,8 @@ import com.medislot.dto.common.PageResponse;
 import com.medislot.dto.common.SlotDayResponse;
 import com.medislot.service.common.DoctorQueryService;
 import com.medislot.service.common.SlotService;
+import com.medislot.util.PageRequests;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,11 +29,9 @@ public class DoctorDirectoryController {
             @RequestParam(required = false) Long specializationId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        int safePage = Math.max(page, 0);
-        int safeSize = size < 1 ? 10 : Math.min(size, 50);
         return doctorQueryService.listActive(
                 specializationId,
-                PageRequest.of(safePage, safeSize, Sort.by("id").ascending()));
+                PageRequests.sortedById(page, size));
     }
 
     @GetMapping("/{id}")

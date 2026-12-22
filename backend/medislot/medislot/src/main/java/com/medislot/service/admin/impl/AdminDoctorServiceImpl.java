@@ -36,28 +36,12 @@ public class AdminDoctorServiceImpl implements AdminDoctorService {
     @Transactional
     public DoctorResponse create(CreateDoctorRequest req) {
         String email = req.getEmail().trim().toLowerCase();
-        if (userRepo.existsByEmail(email)) {
-            throw new DuplicateResourceException("Email is already registered");
-        }
+        ensureEmailNotRegistered(email);
+        Specialization specialization = findSpecialization(req.getSpecializationId());
 
-        Specialization specialization = specializationRepo.findById(req.getSpecializationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Specialization not found"));
-
-        User user = new User();
-        user.setFullName(req.getFullName().trim());
-        user.setEmail(email);
-        user.setPhone(req.getPhone());
-        user.setPasswordHash(encoder.encode(req.getTempPassword()));
-        user.setRole(Role.DOCTOR);
-        user.setActive(true);
-        user.setMustChangePassword(true);
+        User user = buildDoctorUser(req, email);
         userRepo.save(user);
-
-        Doctor doctor = new Doctor();
-        doctor.setUser(user);
-        doctor.setSpecialization(specialization);
-        doctor.setQualification(req.getQualification());
-        doctor.setExperienceYears(req.getExperienceYears() == null ? null : req.getExperienceYears().shortValue());
+        Doctor doctor = buildDoctorProfile(req, user, specialization);
         doctorRepo.save(doctor);
 
         return DoctorMapper.toResponse(doctor);
@@ -69,5 +53,38 @@ public class AdminDoctorServiceImpl implements AdminDoctorService {
         String query = q == null ? "" : q.trim();
         Page<Doctor> page = doctorReadRepo.search(query, pageable);
         return PageResponse.from(page, page.getContent().stream().map(DoctorMapper::toResponse).toList());
+    }
+
+    private void ensureEmailNotRegistered(String email) {
+        if (userRepo.existsByEmail(email)) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+    }
+
+    private Specialization findSpecialization(Long specializationId) {
+        return specializationRepo.findById(specializationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Specialization not found"));
+    }
+
+    /** New doctors start active and must change the temporary password on first login. */
+    private User buildDoctorUser(CreateDoctorRequest req, String email) {
+        User user = new User();
+        user.setFullName(req.getFullName().trim());
+        user.setEmail(email);
+        user.setPhone(req.getPhone());
+        user.setPasswordHash(encoder.encode(req.getTempPassword()));
+        user.setRole(Role.DOCTOR);
+        user.setActive(true);
+        user.setMustChangePassword(true);
+        return user;
+    }
+
+    private Doctor buildDoctorProfile(CreateDoctorRequest req, User user, Specialization specialization) {
+        Doctor doctor = new Doctor();
+        doctor.setUser(user);
+        doctor.setSpecialization(specialization);
+        doctor.setQualification(req.getQualification());
+        doctor.setExperienceYears(req.getExperienceYears() == null ? null : req.getExperienceYears().shortValue());
+        return doctor;
     }
 }

@@ -16,15 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static com.medislot.util.TimeFormats.HOUR_MINUTE;
 
 @Service
 @RequiredArgsConstructor
 public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
-    private static final int DEFAULT_SLOT_MINUTES = 30;
+    private static final int SLOT_MINUTES = 30;
 
     private final DoctorRepository doctorRepo;
     private final DoctorAvailabilityRepository availabilityRepo;
@@ -43,18 +43,8 @@ public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
     @Transactional
     public AvailabilityResponse create(Long doctorId, AvailabilityRequest req) {
         Doctor doctor = requireDoctor(doctorId);
-        LocalTime start = LocalTime.parse(req.getStartTime(), TIME);
-        LocalTime end = LocalTime.parse(req.getEndTime(), TIME);
-        int slotMinutes = req.getSlotMinutes() == null ? DEFAULT_SLOT_MINUTES : req.getSlotMinutes();
-        validateWindow(doctorId, req.getDayOfWeek().shortValue(), start, end, slotMinutes, null);
-
-        DoctorAvailability availability = new DoctorAvailability();
-        availability.setDoctor(doctor);
-        availability.setDayOfWeek(req.getDayOfWeek().shortValue());
-        availability.setStartTime(start);
-        availability.setEndTime(end);
-        availability.setSlotMinutes((short) slotMinutes);
-        availability.setActive(true);
+        DoctorAvailability availability = buildAvailability(doctor, req);
+        validateWindow(availability, req.getSlotMinutes());
         availabilityRepo.save(availability);
         return AvailabilityMapper.toResponse(availability);
     }
@@ -72,20 +62,39 @@ public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
     }
 
-    private void validateWindow(Long doctorId, Short dayOfWeek, LocalTime start, LocalTime end,
-                                int slotMinutes, Long excludeId) {
-        if (!end.isAfter(start)) {
+    private DoctorAvailability buildAvailability(Doctor doctor, AvailabilityRequest req) {
+        DoctorAvailability availability = new DoctorAvailability();
+        availability.setDoctor(doctor);
+        availability.setDayOfWeek(req.getDayOfWeek().shortValue());
+        availability.setStartTime(LocalTime.parse(req.getStartTime(), HOUR_MINUTE));
+        availability.setEndTime(LocalTime.parse(req.getEndTime(), HOUR_MINUTE));
+        availability.setSlotMinutes((short) SLOT_MINUTES);
+        availability.setActive(true);
+        return availability;
+    }
+
+    /**
+     * Checks run in a fixed order so the admin sees the most basic problem first.
+     * requestedSlotMinutes may be null, which means the default 30-minute slot.
+     */
+    private void validateWindow(DoctorAvailability window, Integer requestedSlotMinutes) {
+        if (!window.getEndTime().isAfter(window.getStartTime())) {
             throw new BusinessRuleException("End time must be after start time");
         }
-        if (slotMinutes != DEFAULT_SLOT_MINUTES) {
+        if (requestedSlotMinutes != null && requestedSlotMinutes != SLOT_MINUTES) {
             throw new BusinessRuleException("Slot size must be 30 minutes");
         }
-        long minutes = Duration.between(start, end).toMinutes();
-        if (minutes % slotMinutes != 0) {
+        if (Duration.between(window.getStartTime(), window.getEndTime()).toMinutes() % SLOT_MINUTES != 0) {
             throw new BusinessRuleException("Timing length must be a multiple of 30 minutes");
         }
-        if (availabilityRepo.countOverlaps(doctorId, dayOfWeek, start, end, excludeId) > 0) {
+        if (overlapsExistingTiming(window)) {
             throw new BusinessRuleException("This timing overlaps an existing window");
         }
+    }
+
+    private boolean overlapsExistingTiming(DoctorAvailability window) {
+        Long noTimingToExclude = null;
+        return availabilityRepo.countOverlaps(window.getDoctor().getId(), window.getDayOfWeek(),
+                window.getStartTime(), window.getEndTime(), noTimingToExclude) > 0;
     }
 }

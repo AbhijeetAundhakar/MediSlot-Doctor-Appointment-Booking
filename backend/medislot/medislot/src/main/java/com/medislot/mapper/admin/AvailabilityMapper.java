@@ -3,11 +3,9 @@ package com.medislot.mapper.admin;
 import com.medislot.dto.admin.AvailabilityResponse;
 import com.medislot.entity.DoctorAvailability;
 
-import java.time.format.DateTimeFormatter;
+import static com.medislot.util.TimeFormats.HOUR_MINUTE;
 
 public class AvailabilityMapper {
-
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private AvailabilityMapper() {
     }
@@ -16,8 +14,8 @@ public class AvailabilityMapper {
         AvailabilityResponse response = new AvailabilityResponse();
         response.setId(availability.getId());
         response.setDayOfWeek(availability.getDayOfWeek().intValue());
-        response.setStartTime(availability.getStartTime().format(TIME));
-        response.setEndTime(availability.getEndTime().format(TIME));
+        response.setStartTime(availability.getStartTime().format(HOUR_MINUTE));
+        response.setEndTime(availability.getEndTime().format(HOUR_MINUTE));
         response.setSlotMinutes(availability.getSlotMinutes().intValue());
         return response;
     }
