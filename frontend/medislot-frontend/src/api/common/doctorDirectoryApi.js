@@ -9,4 +9,6 @@ export const doctorDirectoryApi = {
         ...(specializationId ? { specializationId } : {}),
       },
     }),
+  getById: (id) => api.get(`/doctors/${id}`),
+  getSlots: (id, date) => api.get(`/doctors/${id}/slots`, { params: { date } }),
 };

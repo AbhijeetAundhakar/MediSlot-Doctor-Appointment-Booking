@@ -7,6 +7,13 @@ export default function FormField({ label, type = 'text', value, onChange, error
         <select className={`form-select ${invalid}`} value={value} onChange={onChange} {...props}>
           {children}
         </select>
+      ) : as === 'textarea' ? (
+        <textarea
+          className={`form-control ${invalid}`}
+          value={value}
+          onChange={onChange}
+          {...props}
+        />
       ) : (
         <input
           className={`form-control ${invalid}`}
