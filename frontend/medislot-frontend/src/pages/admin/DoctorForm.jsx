@@ -10,7 +10,7 @@ import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
 import PagePlaceholder from '../../components/common/PagePlaceholder';
 import { useFetch } from '../../hooks/useFetch';
-import { getErrorMessage, getFieldErrors } from '../../utils/errorMessage';
+import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { isEmail, isPhone, isStrongPassword, PASSWORD_HINT } from '../../utils/validators';
 
 const EMPTY = {
@@ -43,6 +43,18 @@ function validate(form) {
   return errors;
 }
 
+function toCreateDoctorRequest(form) {
+  return {
+    fullName: form.fullName.trim(),
+    email: form.email.trim(),
+    phone: form.phone.trim() || null,
+    tempPassword: form.tempPassword,
+    specializationId: Number(form.specializationId),
+    qualification: form.qualification.trim() || null,
+    experienceYears: form.experienceYears === '' ? null : Number(form.experienceYears),
+  };
+}
+
 export default function DoctorForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -67,25 +79,14 @@ export default function DoctorForm() {
 
     setSubmitting(true);
     try {
-      await adminApi.createDoctor({
-        fullName: form.fullName.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || null,
-        tempPassword: form.tempPassword,
-        specializationId: Number(form.specializationId),
-        qualification: form.qualification.trim() || null,
-        experienceYears: form.experienceYears === '' ? null : Number(form.experienceYears),
-      });
+      await adminApi.createDoctor(toCreateDoctorRequest(form));
       toast.success('Doctor created');
       navigate('/admin/doctors');
     } catch (err) {
-      const backendFields = getFieldErrors(err);
       if (err.response?.status === 409) {
         setFieldErrors({ email: getErrorMessage(err) });
-      } else if (Object.keys(backendFields).length) {
-        setFieldErrors(backendFields);
       } else {
-        setFormError(getErrorMessage(err));
+        showServerErrors(err, { setFieldErrors, setFormError });
       }
     } finally {
       setSubmitting(false);

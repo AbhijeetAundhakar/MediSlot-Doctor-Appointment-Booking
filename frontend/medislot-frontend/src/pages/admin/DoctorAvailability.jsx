@@ -10,10 +10,11 @@ import ErrorAlert from '../../components/common/ErrorAlert';
 import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
 import { useFetch } from '../../hooks/useFetch';
-import { getErrorMessage, getFieldErrors } from '../../utils/errorMessage';
+import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { formatTime, weekdayName } from '../../utils/formatters';
 
 const EMPTY = { dayOfWeek: '', startTime: '', endTime: '' };
+const SLOT_MINUTES = 30;
 
 function validate(form) {
   const errors = {};
@@ -24,6 +25,15 @@ function validate(form) {
     errors.endTime = 'End time must be after start time';
   }
   return errors;
+}
+
+function toAvailabilityRequest(form) {
+  return {
+    dayOfWeek: Number(form.dayOfWeek),
+    startTime: form.startTime,
+    endTime: form.endTime,
+    slotMinutes: SLOT_MINUTES,
+  };
 }
 
 export default function DoctorAvailability() {
@@ -51,22 +61,12 @@ export default function DoctorAvailability() {
 
     setSubmitting(true);
     try {
-      await adminApi.createAvailability(id, {
-        dayOfWeek: Number(form.dayOfWeek),
-        startTime: form.startTime,
-        endTime: form.endTime,
-        slotMinutes: 30,
-      });
+      await adminApi.createAvailability(id, toAvailabilityRequest(form));
       toast.success('Timing added');
       setForm(EMPTY);
       reload();
     } catch (err) {
-      const backendFields = getFieldErrors(err);
-      if (Object.keys(backendFields).length) {
-        setFieldErrors(backendFields);
-      } else {
-        setFormError(getErrorMessage(err));
-      }
+      showServerErrors(err, { setFieldErrors, setFormError });
     } finally {
       setSubmitting(false);
     }
