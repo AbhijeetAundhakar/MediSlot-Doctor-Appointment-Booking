@@ -20,4 +20,11 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
               and (:specializationId is null or d.specialization.id = :specializationId)
             """)
     Page<Doctor> findActivePage(@Param("specializationId") Long specializationId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user", "specialization"})
+    @Query("""
+            select d from Doctor d
+            where d.id = :id and d.user.active = true
+            """)
+    Optional<Doctor> findActiveById(@Param("id") Long id);
 }

@@ -12,6 +12,8 @@ public interface DoctorAvailabilityRepository extends JpaRepository<DoctorAvaila
 
     List<DoctorAvailability> findByDoctorIdAndActiveTrueOrderByDayOfWeekAscStartTimeAsc(Long doctorId);
 
+    List<DoctorAvailability> findByDoctorIdAndDayOfWeekAndActiveTrueOrderByStartTime(Long doctorId, Short dayOfWeek);
+
     @Query("""
             select count(a) from DoctorAvailability a
             where a.doctor.id = :doctorId

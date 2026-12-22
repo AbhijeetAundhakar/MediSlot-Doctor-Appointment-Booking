@@ -49,6 +49,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
     }
 
+    @ExceptionHandler(SlotAlreadyBookedException.class)
+    ResponseEntity<ErrorResponse> slotBooked(SlotAlreadyBookedException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
+    }
+
+    @ExceptionHandler(DuplicateRequestException.class)
+    ResponseEntity<ErrorResponse> duplicateRequest(DuplicateRequestException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest req,
                                                 Map<String, String> fieldErrors) {
         return ResponseEntity.status(status).body(new ErrorResponse(
