@@ -1,5 +1,6 @@
 package com.medislot.dto.admin;
 
+import com.medislot.util.ValidationPatterns;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -19,13 +20,12 @@ public class CreateDoctorRequest {
     @Size(max = 150)
     private String email;
 
-    @Pattern(regexp = "^[0-9+]{10,15}$", message = "Phone must be 10 to 15 digits")
+    @Pattern(regexp = ValidationPatterns.PHONE, message = ValidationPatterns.PHONE_MESSAGE)
     private String phone;
 
     @NotBlank
     @Size(min = 8, max = 72)
-    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,72}$",
-            message = "At least 8 characters with a letter and a digit")
+    @Pattern(regexp = ValidationPatterns.PASSWORD, message = ValidationPatterns.PASSWORD_MESSAGE)
     private String tempPassword;
 
     @NotNull
