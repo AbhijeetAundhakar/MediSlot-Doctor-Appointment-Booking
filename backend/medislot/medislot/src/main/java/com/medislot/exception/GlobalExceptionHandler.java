@@ -2,6 +2,7 @@ package com.medislot.exception;
 
 import com.medislot.dto.common.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -63,6 +64,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateRequestException.class)
     ResponseEntity<ErrorResponse> duplicateRequest(DuplicateRequestException ex, HttpServletRequest req) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
+    }
+
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    ResponseEntity<ErrorResponse> invalidStatus(InvalidStatusTransitionException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
+    }
+
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ResponseEntity<ErrorResponse> concurrentChange(ConcurrencyFailureException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "Please refresh and try again", req, null);
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest req,
