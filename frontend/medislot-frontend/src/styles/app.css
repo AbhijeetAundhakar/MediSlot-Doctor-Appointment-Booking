@@ -90,6 +90,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 650; letter-spacing: -0.
 .banner-photo { position: absolute; inset: 0 0 0 auto; width: 260px; object-position: center 20%; }
 .photo-caption { background: linear-gradient(transparent, rgb(10 25 55 / 85%)); }
 
+/* Tables */
+.cell-text { min-width: 14rem; }
+
 /* Booking */
 .choice-grid { display: grid; gap: 0.625rem; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .day-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(7, minmax(58px, 1fr)); overflow-x: auto; }

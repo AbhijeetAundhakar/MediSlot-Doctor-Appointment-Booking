@@ -18,3 +18,7 @@ export function maxBookDateIso(daysAhead = 30) {
 export function nextDaysIso(count) {
   return Array.from({ length: count }, (_, index) => maxBookDateIso(index));
 }
+
+export function isPastSlot(isoDate, startTime) {
+  return new Date(`${isoDate}T${startTime}`) < new Date();
+}
