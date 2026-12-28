@@ -1,10 +1,11 @@
-import { Button, Spinner } from 'react-bootstrap';
-import FormField from '../common/FormField';
+import { Col, Row } from 'react-bootstrap';
 import { WEEKDAYS } from '../../utils/formatters';
+import FormField from '../common/FormField';
+import SubmitButton from '../common/SubmitButton';
 
 export default function AvailabilityForm({ form, errors, submitting, onChange, onSubmit }) {
   return (
-    <form onSubmit={onSubmit} className="mb-4" style={{ maxWidth: 420 }}>
+    <form onSubmit={onSubmit}>
       <FormField
         label="Weekday"
         as="select"
@@ -17,23 +18,15 @@ export default function AvailabilityForm({ form, errors, submitting, onChange, o
           <option key={day.value} value={day.value}>{day.label}</option>
         ))}
       </FormField>
-      <FormField
-        label="From"
-        type="time"
-        value={form.startTime}
-        onChange={onChange('startTime')}
-        error={errors.startTime}
-      />
-      <FormField
-        label="To"
-        type="time"
-        value={form.endTime}
-        onChange={onChange('endTime')}
-        error={errors.endTime}
-      />
-      <Button type="submit" disabled={submitting}>
-        {submitting ? <Spinner size="sm" animation="border" /> : 'Add timing'}
-      </Button>
+      <Row className="gx-3">
+        <Col sm={6} lg={12} xl={6}>
+          <FormField label="From" type="time" value={form.startTime} onChange={onChange('startTime')} error={errors.startTime} />
+        </Col>
+        <Col sm={6} lg={12} xl={6}>
+          <FormField label="To" type="time" value={form.endTime} onChange={onChange('endTime')} error={errors.endTime} />
+        </Col>
+      </Row>
+      <SubmitButton submitting={submitting} className="w-100">Add timing</SubmitButton>
     </form>
   );
 }

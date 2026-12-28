@@ -10,7 +10,7 @@ export default function Pagination({ page, totalPages, onChange }) {
   ));
 
   return (
-    <BsPagination className="mt-3 mb-0">
+    <BsPagination className="mb-0 flex-wrap">
       <BsPagination.Prev disabled={page <= 0} onClick={() => onChange(page - 1)} />
       {items}
       <BsPagination.Next disabled={page >= totalPages - 1} onClick={() => onChange(page + 1)} />

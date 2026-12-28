@@ -1,66 +1,47 @@
-import { Button, Nav } from 'react-bootstrap';
+import { Nav } from 'react-bootstrap';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
+import { ROLE_LABEL } from '../../constants/roles';
 import { MENU } from '../../config/menuConfig';
+import { useAuth } from '../../hooks/useAuth';
+import Avatar from '../common/Avatar';
+import Brand from '../common/Brand';
 
-function initials(name) {
-  return (name || '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
-
-export default function Sidebar({ onNavigate, collapsed = false, onToggle }) {
+export default function Sidebar({ onNavigate, collapsed = false }) {
   const { user } = useAuth();
+  const alignment = collapsed ? 'justify-content-center' : '';
 
   return (
     <div className="d-flex flex-column h-100">
-      <div className={`d-flex align-items-center gap-2 p-3 border-bottom ${collapsed ? 'justify-content-center' : ''}`}>
-        <div
-          className="app-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-semibold"
-          title={user.fullName}
-        >
-          {initials(user.fullName)}
-        </div>
-        {!collapsed && (
-          <div className="min-w-0">
-            <div className="fw-semibold text-truncate">{user.fullName}</div>
-            <div className="small text-muted">{user.role}</div>
-          </div>
-        )}
+      <div className={`d-none d-md-flex align-items-center app-topbar px-3 ${alignment}`}>
+        <Brand to="/dashboard" compact={collapsed} />
       </div>
 
-      {onToggle && (
-        <div className="p-2 border-bottom">
-          <Button
-            variant="outline-secondary"
-            size="sm"
-            className="w-100"
-            onClick={onToggle}
-            aria-label={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
-          >
-            {collapsed ? '»' : '« Minimize'}
-          </Button>
-        </div>
-      )}
-
-      <Nav className="flex-column p-2">
-        {(MENU[user.role] ?? []).map((item) => (
+      <Nav as="nav" className="flex-column flex-nowrap gap-1 p-3 flex-grow-1 overflow-auto" aria-label="Main menu">
+        {(MENU[user.role] ?? []).map(({ icon: Icon, label, path, end }) => (
           <Nav.Link
-            key={item.path}
+            key={path}
             as={NavLink}
-            to={item.path}
-            end={item.end}
+            to={path}
+            end={end}
             onClick={onNavigate}
-            title={item.label}
-            className={collapsed ? 'text-center px-1' : undefined}
+            title={label}
+            className={`side-link ${alignment}`}
           >
-            {collapsed ? item.label.charAt(0) : item.label}
+            <Icon size={20} className="flex-shrink-0" aria-hidden="true" />
+            <span className={collapsed ? 'visually-hidden' : undefined}>{label}</span>
           </Nav.Link>
         ))}
       </Nav>
+
+      <div className={`d-flex align-items-center gap-2 p-3 border-top ${alignment}`} title={user.fullName}>
+        <Avatar name={user.fullName} />
+        {!collapsed && (
+          <div className="min-w-0">
+            <div className="fw-semibold text-truncate">{user.fullName}</div>
+            <div className="small text-secondary">{ROLE_LABEL[user.role]}</div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

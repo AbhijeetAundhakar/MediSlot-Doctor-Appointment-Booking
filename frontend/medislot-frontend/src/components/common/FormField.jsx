@@ -1,29 +1,29 @@
-export default function FormField({ label, type = 'text', value, onChange, error, as, children, ...props }) {
-  const invalid = error ? 'is-invalid' : '';
+import { useId } from 'react';
+
+export default function FormField({ label, optional, hint, error, icon: Icon, action, as: Control = 'input', type = 'text', ...props }) {
+  const id = useId();
+  const messageId = `${id}-message`;
+  const baseClass = Control === 'select' ? 'form-select' : 'form-control';
+
   return (
     <div className="mb-3">
-      <label className="form-label">{label}</label>
-      {as === 'select' ? (
-        <select className={`form-select ${invalid}`} value={value} onChange={onChange} {...props}>
-          {children}
-        </select>
-      ) : as === 'textarea' ? (
-        <textarea
-          className={`form-control ${invalid}`}
-          value={value}
-          onChange={onChange}
+      <label className="form-label" htmlFor={id}>
+        {label} {optional && <span className="text-secondary fw-normal small">(optional)</span>}
+      </label>
+      <div className="input-group has-validation">
+        {Icon && <span className="input-group-text"><Icon size={18} aria-hidden="true" /></span>}
+        <Control
+          id={id}
+          className={`${baseClass} ${error ? 'is-invalid' : ''}`}
+          type={Control === 'input' ? type : undefined}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error || hint ? messageId : undefined}
           {...props}
         />
-      ) : (
-        <input
-          className={`form-control ${invalid}`}
-          type={type}
-          value={value}
-          onChange={onChange}
-          {...props}
-        />
-      )}
-      {error && <div className="invalid-feedback">{error}</div>}
+        {action}
+        {error && <div id={messageId} className="invalid-feedback">{error}</div>}
+      </div>
+      {!error && hint && <div id={messageId} className="form-text">{hint}</div>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="border-top py-3 text-center text-muted small bg-white">
+    <footer className="border-top py-4 text-center text-secondary small bg-white">
       © MediSlot
     </footer>
   );

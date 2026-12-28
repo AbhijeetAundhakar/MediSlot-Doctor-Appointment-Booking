@@ -1,35 +1,35 @@
 import { Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-
-function initials(name) {
-  return (name || '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
+import { BriefcaseMedical, GraduationCap, Phone } from 'lucide-react';
+import { formatExperience } from '../../utils/formatters';
+import Avatar from '../common/Avatar';
+import SoftBadge from '../common/SoftBadge';
 
 export default function DoctorCard({ doctor }) {
-  const experience = doctor.experienceYears == null
-    ? 'Experience not listed'
-    : `${doctor.experienceYears} years experience`;
+  const details = [
+    { icon: BriefcaseMedical, text: formatExperience(doctor.experienceYears) },
+    { icon: GraduationCap, text: doctor.qualification || 'Qualification not listed' },
+    { icon: Phone, text: doctor.phone || 'Phone not listed' },
+  ];
 
   return (
-    <Card className="h-100">
+    <Card className="h-100 card-hover">
       <Card.Body className="d-flex flex-column">
-        <div className="d-flex align-items-center gap-2 mb-3">
-          <div className="doctor-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-semibold">
-            {initials(doctor.fullName)}
-          </div>
+        <div className="d-flex align-items-center gap-3 mb-3">
+          <Avatar name={doctor.fullName} size="lg" />
           <div className="min-w-0">
-            <div className="fw-semibold text-truncate">{doctor.fullName}</div>
-            <div className="small text-muted">{experience}</div>
-            <span className="badge text-bg-light border">{doctor.specialization}</span>
+            <h3 className="h6 text-truncate mb-1">{doctor.fullName}</h3>
+            <SoftBadge>{doctor.specialization}</SoftBadge>
           </div>
         </div>
-        <div className="small text-muted mb-1">{doctor.qualification || 'Qualification not listed'}</div>
-        <div className="small text-muted mb-3">{doctor.phone || 'Phone not listed'}</div>
+        <ul className="list-unstyled text-secondary border-top pt-3 mb-3">
+          {details.map(({ icon: Icon, text }) => (
+            <li key={text} className="d-flex align-items-center gap-2 mb-2">
+              <Icon size={16} className="flex-shrink-0" aria-hidden="true" />
+              <span className="text-truncate">{text}</span>
+            </li>
+          ))}
+        </ul>
         <Button as={Link} to={`/patient/doctors/${doctor.id}/book`} className="mt-auto">
           Book an appointment
         </Button>
