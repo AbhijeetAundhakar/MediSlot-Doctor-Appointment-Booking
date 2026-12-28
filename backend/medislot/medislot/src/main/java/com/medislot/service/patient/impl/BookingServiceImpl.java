@@ -1,12 +1,15 @@
 package com.medislot.service.patient.impl;
 
+import com.medislot.config.AppProperties;
 import com.medislot.dto.common.AppointmentResponse;
 import com.medislot.dto.patient.CreateAppointmentRequest;
 import com.medislot.entity.Appointment;
 import com.medislot.entity.Doctor;
 import com.medislot.entity.Patient;
 import com.medislot.entity.enums.AppointmentStatus;
+import com.medislot.exception.BusinessRuleException;
 import com.medislot.exception.DuplicateRequestException;
+import com.medislot.exception.InvalidStatusTransitionException;
 import com.medislot.exception.ResourceNotFoundException;
 import com.medislot.mapper.common.AppointmentMapper;
 import com.medislot.repository.common.AppointmentRepository;
@@ -22,7 +25,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -38,6 +43,8 @@ public class BookingServiceImpl implements BookingService {
     private final SlotService slotService;
     private final List<BookingRule> rules;
     private final EntityManager entityManager;
+    private final AppProperties props;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -47,6 +54,40 @@ public class BookingServiceImpl implements BookingService {
         LocalTime endTime = slotService.getSlotEndTime(ctx.getDoctor().getId(), ctx.getDate(), ctx.getStartTime());
         Appointment appointment = buildPendingAppointment(ctx, endTime, req.getReason());
         return AppointmentMapper.toResponse(saveAppointment(appointment));
+    }
+
+    /** Takes no lock: if the doctor decides at the same moment, the version check fails the slower one with a 409. */
+    @Override
+    @Transactional
+    public AppointmentResponse cancel(Long patientId, Long appointmentId) {
+        Appointment appointment = findOwnAppointment(patientId, appointmentId);
+        ensureCancellable(appointment);
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        return AppointmentMapper.toResponse(appointmentRepo.saveAndFlush(appointment));
+    }
+
+    private Appointment findOwnAppointment(Long patientId, Long appointmentId) {
+        return appointmentRepo.findById(appointmentId)
+                .filter(found -> found.getPatient().getId().equals(patientId))
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+    }
+
+    private void ensureCancellable(Appointment appointment) {
+        switch (appointment.getStatus()) {
+            case PENDING -> { }
+            case CONFIRMED -> ensureBeforeCutoff(appointment);
+            case REJECTED, CANCELLED -> throw new InvalidStatusTransitionException(
+                    "This appointment is already " + appointment.getStatus().name().toLowerCase());
+        }
+    }
+
+    private void ensureBeforeCutoff(Appointment appointment) {
+        int cutoffHours = props.getCancelCutoffHours();
+        LocalDateTime startsAt = LocalDateTime.of(appointment.getAppointmentDate(), appointment.getStartTime());
+        if (LocalDateTime.now(clock).isAfter(startsAt.minusHours(cutoffHours))) {
+            throw new BusinessRuleException(
+                    "A confirmed appointment can be cancelled only until " + cutoffHours + " hours before it starts");
+        }
     }
 
     private BookingContext buildBookingContext(Long patientId, CreateAppointmentRequest req) {

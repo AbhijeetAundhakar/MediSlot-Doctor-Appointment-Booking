@@ -7,4 +7,6 @@ import org.springframework.data.domain.Pageable;
 
 public interface PatientAppointmentQueryService {
     PageResponse<AppointmentResponse> list(Long patientId, AppointmentStatus status, Pageable pageable);
+    /** Pending and confirmed appointments that have not started yet. */
+    PageResponse<AppointmentResponse> listUpcoming(Long patientId, AppointmentStatus status, Pageable pageable);
 }
