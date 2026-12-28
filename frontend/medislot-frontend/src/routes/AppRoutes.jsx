@@ -7,6 +7,7 @@ import PublicLayout from '../layouts/PublicLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
 import LandingPage from '../pages/public/LandingPage';
 import LoginPage from '../pages/auth/LoginPage';
+import RegisterPage from '../pages/auth/RegisterPage';
 import ChangePasswordPage from '../pages/auth/ChangePasswordPage';
 import NotFound from '../pages/common/NotFound';
 import Unauthorized from '../pages/common/Unauthorized';
@@ -32,6 +33,7 @@ export default function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/change-password" element={<ChangePasswordPage />} />
