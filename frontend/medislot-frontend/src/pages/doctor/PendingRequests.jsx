@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Button, Card } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import { Check, Inbox, RefreshCw, X } from 'lucide-react';
+import { Check, Inbox, X } from 'lucide-react';
 import { doctorApi } from '../../api/doctor/doctorApi';
 import AppointmentTable from '../../components/common/AppointmentTable';
 import AsyncContent from '../../components/common/AsyncContent';
@@ -9,6 +9,7 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
+import RefreshButton from '../../components/common/RefreshButton';
 import RejectModal from '../../components/doctor/RejectModal';
 import { useFetch } from '../../hooks/useFetch';
 import { isPastSlot } from '../../utils/dateRules';
@@ -85,11 +86,7 @@ export default function PendingRequests() {
       <PageHeader
         title="Pending requests"
         subtitle="Patients waiting for your decision, earliest appointment first."
-        actions={(
-          <Button variant="outline-secondary" onClick={requests.reload}>
-            <RefreshCw size={16} className="me-1" aria-hidden="true" /> Refresh
-          </Button>
-        )}
+        actions={<RefreshButton onClick={requests.reload} />}
       />
 
       <Card className="overflow-hidden">
