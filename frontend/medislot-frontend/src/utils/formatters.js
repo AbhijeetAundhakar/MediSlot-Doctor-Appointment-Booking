@@ -21,3 +21,25 @@ export function formatTime(value) {
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${hour12}:${minute} ${suffix}`;
 }
+
+export function formatDate(isoDate) {
+  if (!isoDate) return '';
+  return toLocalDate(isoDate).toLocaleDateString('en-IN', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+  });
+}
+
+export function toLocalDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export function initials(name) {
+  const parts = (name || '').split(' ').filter((part) => part && !/^dr\.?$/i.test(part));
+  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';
+}
+
+export function formatExperience(years) {
+  if (years == null) return 'Experience not listed';
+  return `${years} ${years === 1 ? 'year' : 'years'} experience`;
+}

@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react';
-import { Alert, Button, Table } from 'react-bootstrap';
-import { Link, useParams } from 'react-router-dom';
+import { Button, Col, Row } from 'react-bootstrap';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { ArrowLeft, Clock } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
 import AvailabilityForm from '../../components/admin/AvailabilityForm';
+import TimingsTable from '../../components/admin/TimingsTable';
+import AsyncContent from '../../components/common/AsyncContent';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
-import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
+import SectionCard from '../../components/common/SectionCard';
 import { useFetch } from '../../hooks/useFetch';
 import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { formatTime, weekdayName } from '../../utils/formatters';
@@ -38,8 +41,9 @@ function toAvailabilityRequest(form) {
 
 export default function DoctorAvailability() {
   const { id } = useParams();
+  const { state } = useLocation();
   const fetchTimings = useCallback(() => adminApi.listAvailability(id), [id]);
-  const { data, loading, error, reload } = useFetch(fetchTimings);
+  const timings = useFetch(fetchTimings);
   const [form, setForm] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -49,6 +53,7 @@ export default function DoctorAvailability() {
 
   const onChange = (field) => (e) => {
     setForm((current) => ({ ...current, [field]: e.target.value }));
+    setFieldErrors((current) => ({ ...current, [field]: '' }));
     setFormError('');
   };
 
@@ -64,7 +69,7 @@ export default function DoctorAvailability() {
       await adminApi.createAvailability(id, toAvailabilityRequest(form));
       toast.success('Timing added');
       setForm(EMPTY);
-      reload();
+      timings.reload();
     } catch (err) {
       showServerErrors(err, { setFieldErrors, setFormError });
     } finally {
@@ -80,7 +85,7 @@ export default function DoctorAvailability() {
       toast.success('Timing deleted');
       setPendingDelete(null);
       setFormError('');
-      reload();
+      timings.reload();
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -88,57 +93,51 @@ export default function DoctorAvailability() {
     }
   };
 
-  const list = data ?? [];
+  const list = timings.data ?? [];
 
   return (
     <>
       <PageHeader
         title="Doctor availability"
-        actions={<Button as={Link} to="/admin/doctors" size="sm" variant="outline-secondary">Back to doctors</Button>}
+        subtitle={state?.doctorName ? `Weekly timings for ${state.doctorName}` : 'Weekly timings patients can book'}
+        actions={(
+          <Button as={Link} to="/admin/doctors" variant="outline-secondary">
+            <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
+          </Button>
+        )}
       />
 
-      <AvailabilityForm
-        form={form}
-        errors={fieldErrors}
-        submitting={submitting}
-        onChange={onChange}
-        onSubmit={onSubmit}
-      />
-      {formError && <Alert variant="danger">{formError}</Alert>}
-
-      {loading && <Loader />}
-      {error && <ErrorAlert message={error} onRetry={reload} />}
-      {!loading && !error && list.length === 0 && (
-        <EmptyState message="No timings yet. Add a weekly window such as Monday 10:00 to 13:00." />
-      )}
-      {!loading && !error && list.length > 0 && (
-        <Table responsive hover className="bg-white">
-          <thead>
-            <tr>
-              <th>Weekday</th>
-              <th>From</th>
-              <th>To</th>
-              <th>Slot</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((item) => (
-              <tr key={item.id}>
-                <td>{weekdayName(item.dayOfWeek)}</td>
-                <td>{formatTime(item.startTime)}</td>
-                <td>{formatTime(item.endTime)}</td>
-                <td>{item.slotMinutes} min</td>
-                <td>
-                  <Button size="sm" variant="outline-danger" onClick={() => setPendingDelete(item)}>
-                    Delete
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      )}
+      <Row className="g-4">
+        <Col lg={4}>
+          <SectionCard title="Add timing" subtitle={`Split into ${SLOT_MINUTES}-minute slots`}>
+            {formError && <ErrorAlert message={formError} />}
+            <AvailabilityForm
+              form={form}
+              errors={fieldErrors}
+              submitting={submitting}
+              onChange={onChange}
+              onSubmit={onSubmit}
+            />
+          </SectionCard>
+        </Col>
+        <Col lg={8}>
+          <SectionCard title="Weekly timings" flush>
+            <AsyncContent
+              request={timings}
+              isEmpty={list.length === 0}
+              empty={(
+                <EmptyState
+                  icon={Clock}
+                  title="No timings yet"
+                  message="Add a weekly window such as Monday 10:00 to 13:00."
+                />
+              )}
+            >
+              <TimingsTable timings={list} onDelete={setPendingDelete} />
+            </AsyncContent>
+          </SectionCard>
+        </Col>
+      </Row>
 
       <ConfirmModal
         show={Boolean(pendingDelete)}

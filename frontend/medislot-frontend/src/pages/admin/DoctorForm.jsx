@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
-import { Alert, Button, Spinner } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Button, Col, Row } from 'react-bootstrap';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { ArrowLeft, Mail, Phone, User, UserPen } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
 import { specializationApi } from '../../api/common/specializationApi';
 import ErrorAlert from '../../components/common/ErrorAlert';
@@ -9,6 +10,9 @@ import FormField from '../../components/common/FormField';
 import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
 import PagePlaceholder from '../../components/common/PagePlaceholder';
+import PasswordField from '../../components/common/PasswordField';
+import SectionCard from '../../components/common/SectionCard';
+import SubmitButton from '../../components/common/SubmitButton';
 import { useFetch } from '../../hooks/useFetch';
 import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { isEmail, isPhone, isStrongPassword, PASSWORD_HINT } from '../../utils/validators';
@@ -63,12 +67,14 @@ export default function DoctorForm() {
   const [form, setForm] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  if (id) return <PagePlaceholder title="Doctor form" />;
+  if (id) return <PagePlaceholder title="Edit doctor" icon={UserPen} message="You will be able to edit doctor details here." />;
 
-  const onChange = (field) => (e) => setForm((current) => ({ ...current, [field]: e.target.value }));
+  const onChange = (field) => (e) => {
+    setForm((current) => ({ ...current, [field]: e.target.value }));
+    setFieldErrors((current) => ({ ...current, [field]: '' }));
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -100,54 +106,64 @@ export default function DoctorForm() {
 
   return (
     <>
-      <PageHeader title="Add doctor" />
-      {formError && <Alert variant="danger">{formError}</Alert>}
-      <form onSubmit={onSubmit} style={{ maxWidth: 520 }}>
-        <FormField label="Full name" value={form.fullName} onChange={onChange('fullName')} error={fieldErrors.fullName} />
-        <FormField label="Email" type="email" value={form.email} onChange={onChange('email')} error={fieldErrors.email} />
-        <FormField label="Phone" value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} />
-        <FormField
-          label="Temporary password"
-          type={showPassword ? 'text' : 'password'}
-          value={form.tempPassword}
-          onChange={onChange('tempPassword')}
-          error={fieldErrors.tempPassword}
-        />
-        <div className="form-check mb-3">
-          <input
-            id="show-temp-password"
-            className="form-check-input"
-            type="checkbox"
-            checked={showPassword}
-            onChange={(e) => setShowPassword(e.target.checked)}
-          />
-          <label className="form-check-label" htmlFor="show-temp-password">Show password</label>
+      <PageHeader
+        title="Add doctor"
+        subtitle="Creates the doctor's profile and their login."
+        actions={(
+          <Button as={Link} to="/admin/doctors" variant="outline-secondary">
+            <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
+          </Button>
+        )}
+      />
+      {formError && <ErrorAlert message={formError} />}
+      <form onSubmit={onSubmit}>
+        <Row className="g-4">
+          <Col lg={6}>
+            <SectionCard title="Account" subtitle="Used by the doctor to log in" className="h-100">
+              <FormField label="Full name" icon={User} value={form.fullName} onChange={onChange('fullName')} error={fieldErrors.fullName} />
+              <FormField label="Email" type="email" icon={Mail} value={form.email} onChange={onChange('email')} error={fieldErrors.email} />
+              <PasswordField
+                label="Temporary password"
+                hint={PASSWORD_HINT}
+                value={form.tempPassword}
+                onChange={onChange('tempPassword')}
+                error={fieldErrors.tempPassword}
+                autoComplete="new-password"
+              />
+              <FormField label="Phone" optional icon={Phone} value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} />
+            </SectionCard>
+          </Col>
+          <Col lg={6}>
+            <SectionCard title="Professional details" subtitle="Shown to patients when they choose a doctor" className="h-100">
+              <FormField
+                label="Specialization"
+                as="select"
+                value={form.specializationId}
+                onChange={onChange('specializationId')}
+                error={fieldErrors.specializationId}
+              >
+                <option value="">Select specialization</option>
+                {specializations.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </FormField>
+              <FormField label="Qualification" optional value={form.qualification} onChange={onChange('qualification')} error={fieldErrors.qualification} />
+              <FormField
+                label="Experience in years"
+                optional
+                type="number"
+                min="0"
+                max="70"
+                value={form.experienceYears}
+                onChange={onChange('experienceYears')}
+                error={fieldErrors.experienceYears}
+              />
+            </SectionCard>
+          </Col>
+        </Row>
+        <div className="d-flex justify-content-end mt-4">
+          <SubmitButton submitting={submitting} size="lg">Create doctor</SubmitButton>
         </div>
-        <FormField
-          label="Specialization"
-          as="select"
-          value={form.specializationId}
-          onChange={onChange('specializationId')}
-          error={fieldErrors.specializationId}
-        >
-          <option value="">Select specialization</option>
-          {specializations.map((item) => (
-            <option key={item.id} value={item.id}>{item.name}</option>
-          ))}
-        </FormField>
-        <FormField label="Qualification" value={form.qualification} onChange={onChange('qualification')} error={fieldErrors.qualification} />
-        <FormField
-          label="Experience"
-          type="number"
-          min="0"
-          max="70"
-          value={form.experienceYears}
-          onChange={onChange('experienceYears')}
-          error={fieldErrors.experienceYears}
-        />
-        <Button type="submit" disabled={submitting}>
-          {submitting ? <Spinner size="sm" animation="border" /> : 'Create doctor'}
-        </Button>
       </form>
     </>
   );

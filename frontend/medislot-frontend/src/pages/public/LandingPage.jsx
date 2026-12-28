@@ -7,7 +7,7 @@ export default function LandingPage() {
     <>
       <HeroSection />
       <InfoSection title="How it works" items={STEPS} cols={3} />
-      <InfoSection title="Who uses MediSlot" items={ROLES_INFO} cols={3} variant="light" />
+      <InfoSection title="Who uses MediSlot" items={ROLES_INFO} cols={3} variant="body-tertiary" />
       <InfoSection title="Why MediSlot" items={FEATURES} cols={4} />
     </>
   );

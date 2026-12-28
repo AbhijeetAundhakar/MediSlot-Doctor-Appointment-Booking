@@ -1,17 +1,24 @@
 import { useCallback, useState } from 'react';
-import { Alert, Button, Spinner } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Button, Col, Row } from 'react-bootstrap';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { ArrowLeft, CalendarX } from 'lucide-react';
 import { doctorDirectoryApi } from '../../api/common/doctorDirectoryApi';
 import { patientApi } from '../../api/patient/patientApi';
+import AsyncContent from '../../components/common/AsyncContent';
+import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import FormField from '../../components/common/FormField';
 import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
+import SectionCard from '../../components/common/SectionCard';
+import BookingSummary from '../../components/patient/BookingSummary';
+import DayPicker from '../../components/patient/DayPicker';
 import SlotGrid from '../../components/patient/SlotGrid';
 import { useFetch } from '../../hooks/useFetch';
 import { maxBookDateIso, todayIso } from '../../utils/dateRules';
 import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
+import { formatDate } from '../../utils/formatters';
 
 const MAX_REASON_LENGTH = 255;
 
@@ -49,10 +56,20 @@ export default function BookAppointment() {
   const doctor = useFetch(fetchDoctor);
   const slots = useFetch(fetchSlots);
 
-  const onDateChange = (e) => {
-    setDate(e.target.value);
+  const selectDate = (nextDate) => {
+    setDate(nextDate);
     setSelected('');
     setFormError('');
+  };
+
+  const selectSlot = (startTime) => {
+    setSelected(startTime);
+    setFieldErrors((current) => ({ ...current, slot: '' }));
+  };
+
+  const onReasonChange = (e) => {
+    setReason(e.target.value);
+    setFieldErrors((current) => ({ ...current, reason: '' }));
   };
 
   const onSubmit = async (e) => {
@@ -95,50 +112,61 @@ export default function BookAppointment() {
 
   return (
     <>
-      <PageHeader title="Book appointment" />
-      <div className="mb-3">
-        <div className="fw-semibold">{info.fullName}</div>
-        <div className="small text-muted">{info.specialization}</div>
-        <div className="small text-muted">{info.qualification || 'Qualification not listed'}</div>
-      </div>
+      <PageHeader
+        title="Book appointment"
+        subtitle="Pick a day and a free slot, then tell the doctor why you are visiting."
+        actions={(
+          <Button as={Link} to="/patient/doctors" variant="outline-secondary">
+            <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
+          </Button>
+        )}
+      />
 
-      <form onSubmit={onSubmit} style={{ maxWidth: 560 }}>
-        <FormField
-          label="Date"
-          type="date"
-          value={date}
-          min={todayIso()}
-          max={maxBookDateIso()}
-          onChange={onDateChange}
-        />
+      <form onSubmit={onSubmit}>
+        <Row className="g-4">
+          <Col lg={8}>
+            <SectionCard title="Choose a day" className="mb-4">
+              <DayPicker selected={date} onSelect={selectDate} />
+              <FormField
+                label="Or pick another date"
+                hint={`Bookings are open until ${formatDate(maxBookDateIso())}`}
+                type="date"
+                value={date}
+                min={todayIso()}
+                max={maxBookDateIso()}
+                onChange={(e) => selectDate(e.target.value)}
+              />
+            </SectionCard>
 
-        <div className="mb-3">
-          <div className="form-label">Slots</div>
-          {slots.loading && <Loader />}
-          {slots.error && <ErrorAlert message={slots.error} onRetry={slots.reload} />}
-          {!slots.loading && !slots.error && slotList.length === 0 && (
-            <Alert variant="secondary">Doctor is not available on this day</Alert>
-          )}
-          {!slots.loading && !slots.error && slotList.length > 0 && (
-            <SlotGrid slots={slotList} selected={selected} onSelect={setSelected} />
-          )}
-          {fieldErrors.slot && <div className="text-danger small mt-2">{fieldErrors.slot}</div>}
-        </div>
+            <SectionCard title="Available slots" subtitle={formatDate(date)} className="mb-4">
+              <AsyncContent
+                request={slots}
+                isEmpty={slotList.length === 0}
+                empty={<EmptyState icon={CalendarX} message="Doctor is not available on this day" />}
+              >
+                <SlotGrid slots={slotList} selected={selected} onSelect={selectSlot} />
+              </AsyncContent>
+              {fieldErrors.slot && <div className="text-danger small" role="alert">{fieldErrors.slot}</div>}
+            </SectionCard>
 
-        <FormField
-          label="Reason"
-          as="textarea"
-          rows={3}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          error={fieldErrors.reason}
-        />
+            <SectionCard title="Reason for visit">
+              <FormField
+                label="Reason"
+                as="textarea"
+                rows={3}
+                value={reason}
+                onChange={onReasonChange}
+                error={fieldErrors.reason}
+                hint={`${reason.trim().length}/${MAX_REASON_LENGTH} characters`}
+              />
+            </SectionCard>
+          </Col>
 
-        {formError && <Alert variant="danger">{formError}</Alert>}
-
-        <Button type="submit" disabled={submitting}>
-          {submitting ? <Spinner size="sm" animation="border" /> : 'Submit'}
-        </Button>
+          <Col lg={4}>
+            {formError && <ErrorAlert message={formError} />}
+            <BookingSummary doctor={info} date={date} startTime={selected} submitting={submitting} />
+          </Col>
+        </Row>
       </form>
     </>
   );

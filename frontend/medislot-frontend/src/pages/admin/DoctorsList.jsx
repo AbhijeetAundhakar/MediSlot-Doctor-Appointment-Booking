@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Badge, Button, Form, Table } from 'react-bootstrap';
+import { Button, Card, Form, InputGroup } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { Plus, Search, Stethoscope } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
+import DoctorsTable from '../../components/admin/DoctorsTable';
+import AsyncContent from '../../components/common/AsyncContent';
 import EmptyState from '../../components/common/EmptyState';
-import ErrorAlert from '../../components/common/ErrorAlert';
-import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import { useFetch } from '../../hooks/useFetch';
@@ -20,7 +21,7 @@ export default function DoctorsList() {
     () => adminApi.listDoctors({ q: query || undefined, page, size: PAGE_SIZE }),
     [query, page],
   );
-  const { data, loading, error, reload } = useFetch(fetchDoctors);
+  const doctors = useFetch(fetchDoctors);
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -28,74 +29,56 @@ export default function DoctorsList() {
     setQuery(search.trim());
   };
 
-  const list = data?.content ?? [];
+  const list = doctors.data?.content ?? [];
 
   return (
     <>
       <PageHeader
         title="Doctors"
-        actions={<Button as={Link} to="/admin/doctors/new" size="sm">Add doctor</Button>}
+        subtitle="Everyone who can receive appointments, and their weekly timings."
+        actions={(
+          <Button as={Link} to="/admin/doctors/new">
+            <Plus size={18} className="me-1" aria-hidden="true" /> Add doctor
+          </Button>
+        )}
       />
 
-      <Form className="d-flex flex-wrap gap-2 mb-3" onSubmit={onSearch}>
-        <Form.Control
-          className="w-auto"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name or email"
-          aria-label="Search doctors"
-        />
-        <Button type="submit" size="sm" variant="outline-primary">Search</Button>
-      </Form>
+      <Card className="overflow-hidden">
+        <Card.Header className="py-3">
+          <Form className="col-md-6 col-xl-4" onSubmit={onSearch}>
+            <InputGroup>
+              <InputGroup.Text><Search size={18} aria-hidden="true" /></InputGroup.Text>
+              <Form.Control
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name or email"
+                aria-label="Search doctors"
+              />
+              <Button type="submit" variant="outline-primary">Search</Button>
+            </InputGroup>
+          </Form>
+        </Card.Header>
 
-      {loading && <Loader />}
-      {error && <ErrorAlert message={error} onRetry={reload} />}
-      {!loading && !error && list.length === 0 && (
-        <EmptyState message={query ? 'No doctors match this search.' : 'No doctors yet.'} />
-      )}
-      {!loading && !error && list.length > 0 && (
-        <>
-          <Table responsive hover className="bg-white">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Timings</th>
-                <th>Status</th>
-                <th>Specialization</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Qualification</th>
-                <th>Experience</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((doctor) => (
-                <tr key={doctor.id}>
-                  <td>{doctor.fullName}</td>
-                  <td>
-                    <Link to={`/admin/doctors/${doctor.id}/availability`}>Timings</Link>
-                  </td>
-                  <td>
-                    <Badge bg={doctor.active ? 'success' : 'secondary'}>
-                      {doctor.active ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </td>
-                  <td>{doctor.specialization}</td>
-                  <td>{doctor.email}</td>
-                  <td>{doctor.phone || '—'}</td>
-                  <td>{doctor.qualification || '—'}</td>
-                  <td>{doctor.experienceYears == null ? '—' : `${doctor.experienceYears} yrs`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-          <Pagination
-            page={data.page}
-            totalPages={data.totalPages}
-            onChange={setPage}
-          />
-        </>
-      )}
+        <AsyncContent
+          request={doctors}
+          isEmpty={list.length === 0}
+          empty={(
+            <EmptyState
+              icon={Stethoscope}
+              title={query ? 'No matching doctors' : 'No doctors yet'}
+              message={query ? 'No doctors match this search.' : 'Add the first doctor to start taking bookings.'}
+            />
+          )}
+        >
+          <DoctorsTable doctors={list} />
+          <Card.Footer className="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white py-3">
+            <span className="small text-secondary">
+              {doctors.data?.totalElements} {doctors.data?.totalElements === 1 ? 'doctor' : 'doctors'}
+            </span>
+            <Pagination page={doctors.data?.page} totalPages={doctors.data?.totalPages} onChange={setPage} />
+          </Card.Footer>
+        </AsyncContent>
+      </Card>
     </>
   );
 }

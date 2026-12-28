@@ -1,7 +1,10 @@
 import { useCallback, useState } from 'react';
-import { Col, Form, Row } from 'react-bootstrap';
+import { Card, Col, Form, Row } from 'react-bootstrap';
+import { Stethoscope } from 'lucide-react';
 import { doctorDirectoryApi } from '../../api/common/doctorDirectoryApi';
 import { specializationApi } from '../../api/common/specializationApi';
+import AsyncContent from '../../components/common/AsyncContent';
+import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
@@ -28,25 +31,32 @@ export default function FindDoctors() {
 
   return (
     <>
-      <PageHeader title="Find doctors" />
-      <Form.Select
-        className="mb-3 w-auto"
-        value={specializationId}
-        onChange={(e) => setSpecializationId(e.target.value)}
-        aria-label="Filter by specialization"
-      >
-        <option value="">All specializations</option>
-        {(specializations.data ?? []).map((item) => (
-          <option key={item.id} value={item.id}>{item.name}</option>
-        ))}
-      </Form.Select>
+      <PageHeader
+        title="Find doctors"
+        subtitle="Choose a doctor to see their free slots."
+        actions={(
+          <Form.Select
+            value={specializationId}
+            onChange={(e) => setSpecializationId(e.target.value)}
+            aria-label="Filter by specialization"
+          >
+            <option value="">All specializations</option>
+            {(specializations.data ?? []).map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </Form.Select>
+        )}
+      />
 
-      {doctors.loading && <Loader />}
-      {doctors.error && <ErrorAlert message={doctors.error} onRetry={doctors.reload} />}
-      {!doctors.loading && !doctors.error && list.length === 0 && (
-        <div className="alert alert-secondary">No doctors found.</div>
-      )}
-      {!doctors.loading && !doctors.error && list.length > 0 && (
+      <AsyncContent
+        request={doctors}
+        isEmpty={list.length === 0}
+        empty={(
+          <Card>
+            <EmptyState icon={Stethoscope} title="No doctors found" message="Try another specialization." />
+          </Card>
+        )}
+      >
         <Row className="g-3">
           {list.map((doctor) => (
             <Col key={doctor.id} md={6} xl={4}>
@@ -54,7 +64,7 @@ export default function FindDoctors() {
             </Col>
           ))}
         </Row>
-      )}
+      </AsyncContent>
     </>
   );
 }

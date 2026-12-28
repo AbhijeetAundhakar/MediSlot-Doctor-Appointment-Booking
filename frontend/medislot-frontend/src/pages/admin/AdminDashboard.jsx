@@ -1,56 +1,64 @@
-import { Col, Row, Table } from 'react-bootstrap';
-import PageHeader from '../../components/common/PageHeader';
+import { useCallback } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import { LayoutGrid, Plus, Stethoscope } from 'lucide-react';
+import { adminApi } from '../../api/admin/adminApi';
+import { specializationApi } from '../../api/common/specializationApi';
+import DoctorsTable from '../../components/admin/DoctorsTable';
+import AsyncContent from '../../components/common/AsyncContent';
+import EmptyState from '../../components/common/EmptyState';
+import SectionCard from '../../components/common/SectionCard';
 import StatCard from '../../components/common/StatCard';
-import StatusBadge from '../../components/common/StatusBadge';
+import WelcomeBanner from '../../components/common/WelcomeBanner';
+import { useFetch } from '../../hooks/useFetch';
 
-const STATS = [
-  { label: 'Doctors', value: 12 },
-  { label: 'Patients', value: 48 },
-  { label: 'Appointments', value: 126 },
-  { label: 'Pending', value: 9 },
-];
-
-const RECENT = [
-  { patient: 'Anita Sharma', doctor: 'Dr. Meera Iyer', date: '21 Dec 2026', time: '10:00 AM', status: 'PENDING' },
-  { patient: 'Rahul Verma', doctor: 'Dr. Arjun Nair', date: '21 Dec 2026', time: '11:30 AM', status: 'CONFIRMED' },
-  { patient: 'Sneha Patil', doctor: 'Dr. Meera Iyer', date: '22 Dec 2026', time: '09:30 AM', status: 'CONFIRMED' },
-  { patient: 'Imran Khan', doctor: 'Dr. Kavya Rao', date: '20 Dec 2026', time: '04:00 PM', status: 'CANCELLED' },
-];
+const DOCTORS_SHOWN = 5;
 
 export default function AdminDashboard() {
+  const fetchDoctors = useCallback(() => adminApi.listDoctors({ size: DOCTORS_SHOWN }), []);
+  const fetchSpecializations = useCallback(() => specializationApi.list(), []);
+  const doctors = useFetch(fetchDoctors);
+  const specializations = useFetch(fetchSpecializations);
+  const list = doctors.data?.content ?? [];
+
   return (
     <>
-      <PageHeader title="Admin dashboard" />
+      <WelcomeBanner
+        text="Add doctors to the hospital and set the weekly timings patients can book."
+        action={(
+          <Button as={Link} to="/admin/doctors/new" variant="light">
+            <Plus size={18} className="me-1" aria-hidden="true" /> Add doctor
+          </Button>
+        )}
+      />
+
       <Row className="g-3 mb-4">
-        {STATS.map((item) => (
-          <Col key={item.label} xs={6} lg={3}>
-            <StatCard label={item.label} value={item.value} />
-          </Col>
-        ))}
+        <Col sm={6}>
+          <StatCard icon={Stethoscope} label="Doctors" value={doctors.data?.totalElements ?? '—'} />
+        </Col>
+        <Col sm={6}>
+          <StatCard icon={LayoutGrid} label="Specializations" value={specializations.data?.length ?? '—'} />
+        </Col>
       </Row>
-      <h2 className="h6 mb-2">Recent appointments</h2>
-      <Table responsive hover className="bg-white">
-        <thead>
-          <tr>
-            <th>Patient</th>
-            <th>Doctor</th>
-            <th>Date</th>
-            <th>Time</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {RECENT.map((row) => (
-            <tr key={`${row.patient}-${row.time}`}>
-              <td>{row.patient}</td>
-              <td>{row.doctor}</td>
-              <td>{row.date}</td>
-              <td>{row.time}</td>
-              <td><StatusBadge status={row.status} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+
+      <SectionCard
+        title="Doctors"
+        className="mb-4"
+        flush
+        action={<Button as={Link} to="/admin/doctors" size="sm" variant="outline-primary">View all</Button>}
+      >
+        <AsyncContent
+          request={doctors}
+          isEmpty={list.length === 0}
+          empty={<EmptyState icon={Stethoscope} title="No doctors yet" message="Add the first doctor to start taking bookings." />}
+        >
+          <DoctorsTable doctors={list} />
+        </AsyncContent>
+      </SectionCard>
+
+      <SectionCard title="Recent appointments">
+        <EmptyState title="Not available yet" message="Recent appointments across all doctors will be shown here." />
+      </SectionCard>
     </>
   );
 }

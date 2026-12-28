@@ -14,3 +14,7 @@ export function maxBookDateIso(daysAhead = 30) {
   date.setDate(date.getDate() + daysAhead);
   return toIsoDate(date);
 }
+
+export function nextDaysIso(count) {
+  return Array.from({ length: count }, (_, index) => maxBookDateIso(index));
+}
