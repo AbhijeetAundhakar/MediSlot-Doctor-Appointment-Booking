@@ -10,6 +10,7 @@ import IconTile from '../../components/common/IconTile';
 import SectionCard from '../../components/common/SectionCard';
 import WelcomeBanner from '../../components/common/WelcomeBanner';
 import DoctorCard from '../../components/patient/DoctorCard';
+import NextAppointments from '../../components/patient/NextAppointments';
 import { STEPS } from '../../config/landingContent';
 import { useFetch } from '../../hooks/useFetch';
 
@@ -28,6 +29,8 @@ export default function PatientDashboard() {
         action={<Button as={Link} to="/patient/doctors" variant="light">Book appointment</Button>}
       />
 
+      <NextAppointments />
+
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2 className="h5 mb-0">Doctors</h2>
         <Link to="/patient/doctors" className="fw-medium text-decoration-none">View all</Link>
@@ -44,26 +47,19 @@ export default function PatientDashboard() {
         </Row>
       </AsyncContent>
 
-      <Row className="g-3 mt-2">
-        <Col lg={7}>
-          <SectionCard title="Next appointments" className="h-100">
-            <EmptyState title="Not available yet" message="Your upcoming appointments and their status will be shown here." />
-          </SectionCard>
-        </Col>
-        <Col lg={5}>
-          <SectionCard title="How booking works" className="h-100">
-            {STEPS.map((step) => (
-              <div key={step.title} className="d-flex gap-3 mb-3">
-                <IconTile icon={step.icon} />
-                <div>
-                  <h3 className="h6 mb-1">{step.title}</h3>
-                  <p className="small text-secondary mb-0">{step.text}</p>
-                </div>
+      <SectionCard title="How booking works" className="mt-4">
+        <Row className="g-3">
+          {STEPS.map((step) => (
+            <Col key={step.title} md={4} className="d-flex gap-3">
+              <IconTile icon={step.icon} />
+              <div>
+                <h3 className="h6 mb-1">{step.title}</h3>
+                <p className="small text-secondary mb-0">{step.text}</p>
               </div>
-            ))}
-          </SectionCard>
-        </Col>
-      </Row>
+            </Col>
+          ))}
+        </Row>
+      </SectionCard>
     </>
   );
 }
