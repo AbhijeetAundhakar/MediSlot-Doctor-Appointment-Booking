@@ -1,9 +1,10 @@
-import { Col, Row } from 'react-bootstrap';
+import { Button, Col, Row } from 'react-bootstrap';
 import { WEEKDAYS } from '../../utils/formatters';
 import FormField from '../common/FormField';
 import SubmitButton from '../common/SubmitButton';
 
-export default function AvailabilityForm({ form, errors, submitting, onChange, onSubmit }) {
+// `onCancelEdit` is given only while an existing timing is being edited.
+export default function AvailabilityForm({ form, errors, submitting, onChange, onSubmit, onCancelEdit }) {
   return (
     <form onSubmit={onSubmit}>
       <FormField
@@ -26,7 +27,14 @@ export default function AvailabilityForm({ form, errors, submitting, onChange, o
           <FormField label="To" type="time" value={form.endTime} onChange={onChange('endTime')} error={errors.endTime} />
         </Col>
       </Row>
-      <SubmitButton submitting={submitting} className="w-100">Add timing</SubmitButton>
+      <SubmitButton submitting={submitting} className="w-100">
+        {onCancelEdit ? 'Save changes' : 'Add timing'}
+      </SubmitButton>
+      {onCancelEdit && (
+        <Button variant="outline-secondary" className="w-100 mt-2" onClick={onCancelEdit} disabled={submitting}>
+          Cancel
+        </Button>
+      )}
     </form>
   );
 }

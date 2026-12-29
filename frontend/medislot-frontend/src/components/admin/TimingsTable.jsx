@@ -1,8 +1,8 @@
 import { Button, Table } from 'react-bootstrap';
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { formatTime, weekdayName } from '../../utils/formatters';
 
-export default function TimingsTable({ timings, onDelete }) {
+export default function TimingsTable({ timings, onEdit, onDelete }) {
   return (
     <Table responsive hover className="mb-0 text-nowrap">
       <thead>
@@ -21,10 +21,15 @@ export default function TimingsTable({ timings, onDelete }) {
             <td>{formatTime(item.startTime)}</td>
             <td>{formatTime(item.endTime)}</td>
             <td>{item.slotMinutes} min</td>
-            <td className="text-end">
-              <Button size="sm" variant="outline-danger" onClick={() => onDelete(item)}>
-                <Trash2 size={15} className="me-1" aria-hidden="true" /> Delete
-              </Button>
+            <td>
+              <div className="d-flex justify-content-end gap-2">
+                <Button size="sm" variant="outline-primary" onClick={() => onEdit(item)}>
+                  <Pencil size={15} className="me-1" aria-hidden="true" /> Edit
+                </Button>
+                <Button size="sm" variant="outline-danger" onClick={() => onDelete(item)}>
+                  <Trash2 size={15} className="me-1" aria-hidden="true" /> Delete
+                </Button>
+              </div>
             </td>
           </tr>
         ))}

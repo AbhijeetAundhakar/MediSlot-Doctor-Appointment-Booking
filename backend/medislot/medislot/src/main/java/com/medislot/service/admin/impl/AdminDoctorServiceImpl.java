@@ -1,6 +1,8 @@
 package com.medislot.service.admin.impl;
 
 import com.medislot.dto.admin.CreateDoctorRequest;
+import com.medislot.dto.admin.DoctorDetailsRequest;
+import com.medislot.dto.admin.UpdateDoctorRequest;
 import com.medislot.dto.common.DoctorResponse;
 import com.medislot.dto.common.PageResponse;
 import com.medislot.entity.Doctor;
@@ -35,16 +37,38 @@ public class AdminDoctorServiceImpl implements AdminDoctorService {
     @Override
     @Transactional
     public DoctorResponse create(CreateDoctorRequest req) {
-        String email = req.getEmail().trim().toLowerCase();
-        ensureEmailNotRegistered(email);
-        Specialization specialization = findSpecialization(req.getSpecializationId());
+        ensureEmailNotRegistered(normalizedEmail(req));
+        Doctor doctor = new Doctor();
+        doctor.setUser(buildDoctorUser(req.getTempPassword()));
+        applyDetails(doctor, req);
 
-        User user = buildDoctorUser(req, email);
-        userRepo.save(user);
-        Doctor doctor = buildDoctorProfile(req, user, specialization);
+        userRepo.save(doctor.getUser());
         doctorRepo.save(doctor);
-
         return DoctorMapper.toResponse(doctor);
+    }
+
+    @Override
+    @Transactional
+    public DoctorResponse update(Long doctorId, UpdateDoctorRequest req) {
+        Doctor doctor = findDoctor(doctorId);
+        String newEmail = normalizedEmail(req);
+        if (!newEmail.equals(doctor.getUser().getEmail())) {
+            ensureEmailNotRegistered(newEmail);
+        }
+        applyDetails(doctor, req);
+        return DoctorMapper.toResponse(doctor);
+    }
+
+    @Override
+    @Transactional
+    public void setActive(Long doctorId, boolean active) {
+        findDoctor(doctorId).getUser().setActive(active);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DoctorResponse getById(Long doctorId) {
+        return DoctorMapper.toResponse(findDoctor(doctorId));
     }
 
     @Override
@@ -53,6 +77,15 @@ public class AdminDoctorServiceImpl implements AdminDoctorService {
         String query = q == null ? "" : q.trim();
         Page<Doctor> page = doctorReadRepo.search(query, pageable);
         return PageResponse.from(page, page.getContent().stream().map(DoctorMapper::toResponse).toList());
+    }
+
+    private Doctor findDoctor(Long doctorId) {
+        return doctorReadRepo.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
+    }
+
+    private String normalizedEmail(DoctorDetailsRequest req) {
+        return req.getEmail().trim().toLowerCase();
     }
 
     private void ensureEmailNotRegistered(String email) {
@@ -67,24 +100,23 @@ public class AdminDoctorServiceImpl implements AdminDoctorService {
     }
 
     /** New doctors start active and must change the temporary password on first login. */
-    private User buildDoctorUser(CreateDoctorRequest req, String email) {
+    private User buildDoctorUser(String tempPassword) {
         User user = new User();
-        user.setFullName(req.getFullName().trim());
-        user.setEmail(email);
-        user.setPhone(req.getPhone());
-        user.setPasswordHash(encoder.encode(req.getTempPassword()));
+        user.setPasswordHash(encoder.encode(tempPassword));
         user.setRole(Role.DOCTOR);
         user.setActive(true);
         user.setMustChangePassword(true);
         return user;
     }
 
-    private Doctor buildDoctorProfile(CreateDoctorRequest req, User user, Specialization specialization) {
-        Doctor doctor = new Doctor();
-        doctor.setUser(user);
-        doctor.setSpecialization(specialization);
+    private void applyDetails(Doctor doctor, DoctorDetailsRequest req) {
+        doctor.setSpecialization(findSpecialization(req.getSpecializationId()));
         doctor.setQualification(req.getQualification());
         doctor.setExperienceYears(req.getExperienceYears() == null ? null : req.getExperienceYears().shortValue());
-        return doctor;
+
+        User user = doctor.getUser();
+        user.setFullName(req.getFullName().trim());
+        user.setEmail(normalizedEmail(req));
+        user.setPhone(req.getPhone());
     }
 }

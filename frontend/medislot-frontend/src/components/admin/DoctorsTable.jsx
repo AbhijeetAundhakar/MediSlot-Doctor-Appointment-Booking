@@ -1,18 +1,22 @@
 import { Button, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { Clock } from 'lucide-react';
+import { Clock, Pencil, Power } from 'lucide-react';
+import { formatExperience } from '../../utils/formatters';
 import Avatar from '../common/Avatar';
 import SoftBadge from '../common/SoftBadge';
 
-export default function DoctorsTable({ doctors }) {
+function credentials({ qualification, experienceYears }) {
+  return [qualification, formatExperience(experienceYears)].filter(Boolean).join(' · ');
+}
+
+// The activate/deactivate button is shown only when `onToggleActive` is given.
+export default function DoctorsTable({ doctors, onToggleActive }) {
   return (
     <Table responsive hover className="mb-0 text-nowrap">
       <thead>
         <tr>
           <th>Doctor</th>
           <th>Specialization</th>
-          <th>Qualification</th>
-          <th>Experience</th>
           <th>Phone</th>
           <th>Status</th>
           <th><span className="visually-hidden">Actions</span></th>
@@ -30,25 +34,40 @@ export default function DoctorsTable({ doctors }) {
                 </div>
               </div>
             </td>
-            <td>{doctor.specialization}</td>
-            <td>{doctor.qualification || '—'}</td>
-            <td>{doctor.experienceYears == null ? '—' : `${doctor.experienceYears} yrs`}</td>
+            <td>
+              <div>{doctor.specialization}</div>
+              <div className="small text-secondary">{credentials(doctor)}</div>
+            </td>
             <td>{doctor.phone || '—'}</td>
             <td>
               <SoftBadge variant={doctor.active ? 'success' : 'secondary'}>
                 {doctor.active ? 'Active' : 'Inactive'}
               </SoftBadge>
             </td>
-            <td className="text-end">
-              <Button
-                as={Link}
-                to={`/admin/doctors/${doctor.id}/availability`}
-                state={{ doctorName: doctor.fullName }}
-                size="sm"
-                variant="outline-primary"
-              >
-                <Clock size={15} className="me-1" aria-hidden="true" /> Timings
-              </Button>
+            <td>
+              <div className="d-flex justify-content-end gap-2">
+                <Button as={Link} to={`/admin/doctors/${doctor.id}/edit`} size="sm" variant="outline-primary">
+                  <Pencil size={15} className="me-1" aria-hidden="true" /> Edit
+                </Button>
+                <Button
+                  as={Link}
+                  to={`/admin/doctors/${doctor.id}/availability`}
+                  state={{ doctorName: doctor.fullName }}
+                  size="sm"
+                  variant="outline-primary"
+                >
+                  <Clock size={15} className="me-1" aria-hidden="true" /> Timings
+                </Button>
+                {onToggleActive && (
+                  <Button
+                    size="sm"
+                    variant={doctor.active ? 'outline-danger' : 'outline-success'}
+                    onClick={() => onToggleActive(doctor)}
+                  >
+                    <Power size={15} className="me-1" aria-hidden="true" /> {doctor.active ? 'Deactivate' : 'Activate'}
+                  </Button>
+                )}
+              </div>
             </td>
           </tr>
         ))}

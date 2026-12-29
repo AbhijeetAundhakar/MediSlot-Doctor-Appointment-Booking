@@ -1,21 +1,32 @@
 import { useCallback, useState } from 'react';
-import { Button, Card, Form, InputGroup } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Stethoscope } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { Plus, Stethoscope } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
 import DoctorsTable from '../../components/admin/DoctorsTable';
+import ListFooter from '../../components/admin/ListFooter';
+import SearchForm from '../../components/admin/SearchForm';
 import AsyncContent from '../../components/common/AsyncContent';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
-import Pagination from '../../components/common/Pagination';
 import { useFetch } from '../../hooks/useFetch';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 const PAGE_SIZE = 10;
 
+function toggleMessage({ fullName, active }) {
+  return active
+    ? `${fullName} will no longer be able to log in, and patients cannot book them. Existing appointments are kept.`
+    : `${fullName} will be able to log in again, and patients can book them.`;
+}
+
 export default function DoctorsList() {
-  const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
+  const [toggling, setToggling] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   const fetchDoctors = useCallback(
     () => adminApi.listDoctors({ q: query || undefined, page, size: PAGE_SIZE }),
@@ -23,10 +34,23 @@ export default function DoctorsList() {
   );
   const doctors = useFetch(fetchDoctors);
 
-  const onSearch = (e) => {
-    e.preventDefault();
+  const onSearch = (text) => {
     setPage(0);
-    setQuery(search.trim());
+    setQuery(text);
+  };
+
+  const onToggleActive = async () => {
+    setSaving(true);
+    try {
+      await adminApi.setDoctorActive(toggling.id, !toggling.active);
+      toast.success(toggling.active ? 'Doctor deactivated' : 'Doctor activated');
+      setToggling(null);
+      doctors.reload();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const list = doctors.data?.content ?? [];
@@ -45,18 +69,7 @@ export default function DoctorsList() {
 
       <Card className="overflow-hidden">
         <Card.Header className="py-3">
-          <Form className="col-md-6 col-xl-4" onSubmit={onSearch}>
-            <InputGroup>
-              <InputGroup.Text><Search size={18} aria-hidden="true" /></InputGroup.Text>
-              <Form.Control
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name or email"
-                aria-label="Search doctors"
-              />
-              <Button type="submit" variant="outline-primary">Search</Button>
-            </InputGroup>
-          </Form>
+          <SearchForm label="Search doctors" placeholder="Search name or email" onSearch={onSearch} />
         </Card.Header>
 
         <AsyncContent
@@ -70,15 +83,23 @@ export default function DoctorsList() {
             />
           )}
         >
-          <DoctorsTable doctors={list} />
-          <Card.Footer className="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white py-3">
-            <span className="small text-secondary">
-              {doctors.data?.totalElements} {doctors.data?.totalElements === 1 ? 'doctor' : 'doctors'}
-            </span>
-            <Pagination page={doctors.data?.page} totalPages={doctors.data?.totalPages} onChange={setPage} />
-          </Card.Footer>
+          <DoctorsTable doctors={list} onToggleActive={setToggling} />
+          {doctors.data && <ListFooter data={doctors.data} noun="doctor" onPageChange={setPage} />}
         </AsyncContent>
       </Card>
+
+      {toggling && (
+        <ConfirmModal
+          show
+          title={toggling.active ? 'Deactivate doctor' : 'Activate doctor'}
+          message={toggleMessage(toggling)}
+          confirmLabel={toggling.active ? 'Deactivate' : 'Activate'}
+          confirmVariant={toggling.active ? 'danger' : 'primary'}
+          busy={saving}
+          onConfirm={onToggleActive}
+          onCancel={() => setToggling(null)}
+        />
+      )}
     </>
   );
 }

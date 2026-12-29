@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface AdminDoctorReadRepository extends Repository<Doctor, Long> {
 
     @EntityGraph(attributePaths = {"user", "specialization"})
@@ -18,4 +20,9 @@ public interface AdminDoctorReadRepository extends Repository<Doctor, Long> {
                 or lower(d.user.email) like lower(concat('%', :q, '%')))
             """)
     Page<Doctor> search(@Param("q") String q, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user", "specialization"})
+    Optional<Doctor> findById(Long id);
+
+    long count();
 }

@@ -9,6 +9,7 @@ public class AppProperties {
 
     private int maxDaysAhead = 30;
     private int maxPendingPerPatient = 3;
+    private int cancelCutoffHours = 2;
     private String clinicZone = "Asia/Kolkata";
 
     public int getMaxDaysAhead() {
@@ -25,6 +26,14 @@ public class AppProperties {
 
     public void setMaxPendingPerPatient(int maxPendingPerPatient) {
         this.maxPendingPerPatient = maxPendingPerPatient;
+    }
+
+    public int getCancelCutoffHours() {
+        return cancelCutoffHours;
+    }
+
+    public void setCancelCutoffHours(int cancelCutoffHours) {
+        this.cancelCutoffHours = cancelCutoffHours;
     }
 
     public String getClinicZone() {
