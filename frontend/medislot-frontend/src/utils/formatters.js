@@ -34,6 +34,10 @@ export function toLocalDate(isoDate) {
   return new Date(year, month - 1, day);
 }
 
+export function statusLabel(status) {
+  return status.charAt(0) + status.slice(1).toLowerCase();
+}
+
 export function initials(name) {
   const parts = (name || '').split(' ').filter((part) => part && !/^dr\.?$/i.test(part));
   return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';

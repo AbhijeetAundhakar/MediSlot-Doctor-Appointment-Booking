@@ -47,6 +47,7 @@ export default function DoctorAvailability() {
   const [form, setForm] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [editingId, setEditingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -55,6 +56,24 @@ export default function DoctorAvailability() {
     setForm((current) => ({ ...current, [field]: e.target.value }));
     setFieldErrors((current) => ({ ...current, [field]: '' }));
     setFormError('');
+  };
+
+  const openForm = (nextForm, timingId) => {
+    setForm(nextForm);
+    setEditingId(timingId);
+    setFieldErrors({});
+    setFormError('');
+  };
+
+  const closeEdit = () => openForm(EMPTY, null);
+
+  const onEdit = ({ id: timingId, dayOfWeek, startTime, endTime }) => {
+    openForm({ dayOfWeek: String(dayOfWeek), startTime, endTime }, timingId);
+  };
+
+  const saveTiming = () => {
+    const request = toAvailabilityRequest(form);
+    return editingId ? adminApi.updateAvailability(editingId, request) : adminApi.createAvailability(id, request);
   };
 
   const onSubmit = async (e) => {
@@ -66,9 +85,9 @@ export default function DoctorAvailability() {
 
     setSubmitting(true);
     try {
-      await adminApi.createAvailability(id, toAvailabilityRequest(form));
-      toast.success('Timing added');
-      setForm(EMPTY);
+      await saveTiming();
+      toast.success(editingId ? 'Timing updated' : 'Timing added');
+      closeEdit();
       timings.reload();
     } catch (err) {
       showServerErrors(err, { setFieldErrors, setFormError });
@@ -85,6 +104,7 @@ export default function DoctorAvailability() {
       toast.success('Timing deleted');
       setPendingDelete(null);
       setFormError('');
+      if (pendingDelete.id === editingId) closeEdit();
       timings.reload();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -109,7 +129,7 @@ export default function DoctorAvailability() {
 
       <Row className="g-4">
         <Col lg={4}>
-          <SectionCard title="Add timing" subtitle={`Split into ${SLOT_MINUTES}-minute slots`}>
+          <SectionCard title={editingId ? 'Edit timing' : 'Add timing'} subtitle={`Split into ${SLOT_MINUTES}-minute slots`}>
             {formError && <ErrorAlert message={formError} />}
             <AvailabilityForm
               form={form}
@@ -117,6 +137,7 @@ export default function DoctorAvailability() {
               submitting={submitting}
               onChange={onChange}
               onSubmit={onSubmit}
+              onCancelEdit={editingId ? closeEdit : undefined}
             />
           </SectionCard>
         </Col>
@@ -133,7 +154,7 @@ export default function DoctorAvailability() {
                 />
               )}
             >
-              <TimingsTable timings={list} onDelete={setPendingDelete} />
+              <TimingsTable timings={list} onEdit={onEdit} onDelete={setPendingDelete} />
             </AsyncContent>
           </SectionCard>
         </Col>

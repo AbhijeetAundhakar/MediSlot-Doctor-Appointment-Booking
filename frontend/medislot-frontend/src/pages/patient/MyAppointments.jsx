@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Button, Card, Form } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { CalendarDays, Plus, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
+import StatusSelect from '../../components/common/StatusSelect';
 import { useFetch } from '../../hooks/useFetch';
 import { canCancel } from '../../utils/appointmentRules';
 import { getErrorMessage } from '../../utils/errorMessage';
@@ -82,13 +83,7 @@ export default function MyAppointments() {
       <Card className="overflow-hidden">
         <Card.Header className="py-3">
           <div className="col-sm-6 col-md-4 col-xl-3">
-            <Form.Select value={status} onChange={onStatusChange} aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="CANCELLED">Cancelled</option>
-            </Form.Select>
+            <StatusSelect value={status} onChange={onStatusChange} />
           </div>
         </Card.Header>
 

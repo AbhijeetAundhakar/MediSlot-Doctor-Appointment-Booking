@@ -8,15 +8,29 @@ const PERSON = {
   patient: { label: 'Patient', detail: (patient) => patient.phone || 'No phone number' },
 };
 
-// `person` is who the reader sees in the first column: 'doctor' for patients, 'patient' for doctors.
+function PersonCell({ person, role }) {
+  return (
+    <td className="text-nowrap">
+      <div className="d-flex align-items-center gap-3">
+        <Avatar name={person.fullName} />
+        <div>
+          <div className="fw-semibold">{person.fullName}</div>
+          <div className="small text-secondary">{PERSON[role].detail(person)}</div>
+        </div>
+      </div>
+    </td>
+  );
+}
+
+// `person` is who the reader needs to see: 'doctor' for patients, 'patient' for doctors, or a list of both for admins.
 export default function AppointmentTable({ appointments, person, renderActions }) {
-  const { label, detail } = PERSON[person];
+  const roles = [person].flat();
 
   return (
     <Table responsive hover className="mb-0">
       <thead>
         <tr className="text-nowrap">
-          <th>{label}</th>
+          {roles.map((role) => <th key={role}>{PERSON[role].label}</th>)}
           <th>Date and time</th>
           <th>Reason</th>
           <th>Status</th>
@@ -26,15 +40,7 @@ export default function AppointmentTable({ appointments, person, renderActions }
       <tbody>
         {appointments.map((appointment) => (
           <tr key={appointment.id}>
-            <td className="text-nowrap">
-              <div className="d-flex align-items-center gap-3">
-                <Avatar name={appointment[person].fullName} />
-                <div>
-                  <div className="fw-semibold">{appointment[person].fullName}</div>
-                  <div className="small text-secondary">{detail(appointment[person])}</div>
-                </div>
-              </div>
-            </td>
+            {roles.map((role) => <PersonCell key={role} role={role} person={appointment[role]} />)}
             <td className="text-nowrap">
               <div>{formatDate(appointment.appointmentDate)}</div>
               <div className="small text-secondary">
