@@ -42,19 +42,34 @@ public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
     @Override
     @Transactional
     public AvailabilityResponse create(Long doctorId, AvailabilityRequest req) {
-        Doctor doctor = requireDoctor(doctorId);
-        DoctorAvailability availability = buildAvailability(doctor, req);
+        DoctorAvailability availability = new DoctorAvailability();
+        availability.setDoctor(requireDoctor(doctorId));
+        availability.setSlotMinutes((short) SLOT_MINUTES);
+        applyWindow(availability, req);
         validateWindow(availability, req.getSlotMinutes());
         availabilityRepo.save(availability);
+        return AvailabilityMapper.toResponse(availability);
+    }
+
+    /** Existing appointments stay as they are, even when they fall outside the new timing. */
+    @Override
+    @Transactional
+    public AvailabilityResponse update(Long availabilityId, AvailabilityRequest req) {
+        DoctorAvailability availability = findTiming(availabilityId);
+        applyWindow(availability, req);
+        validateWindow(availability, req.getSlotMinutes());
         return AvailabilityMapper.toResponse(availability);
     }
 
     @Override
     @Transactional
     public void delete(Long availabilityId) {
-        DoctorAvailability availability = availabilityRepo.findById(availabilityId)
+        availabilityRepo.delete(findTiming(availabilityId));
+    }
+
+    private DoctorAvailability findTiming(Long availabilityId) {
+        return availabilityRepo.findById(availabilityId)
                 .orElseThrow(() -> new ResourceNotFoundException("Timing not found"));
-        availabilityRepo.delete(availability);
     }
 
     private Doctor requireDoctor(Long doctorId) {
@@ -62,15 +77,10 @@ public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
     }
 
-    private DoctorAvailability buildAvailability(Doctor doctor, AvailabilityRequest req) {
-        DoctorAvailability availability = new DoctorAvailability();
-        availability.setDoctor(doctor);
+    private void applyWindow(DoctorAvailability availability, AvailabilityRequest req) {
         availability.setDayOfWeek(req.getDayOfWeek().shortValue());
         availability.setStartTime(LocalTime.parse(req.getStartTime(), HOUR_MINUTE));
         availability.setEndTime(LocalTime.parse(req.getEndTime(), HOUR_MINUTE));
-        availability.setSlotMinutes((short) SLOT_MINUTES);
-        availability.setActive(true);
-        return availability;
     }
 
     /**
@@ -93,8 +103,7 @@ public class AdminAvailabilityServiceImpl implements AdminAvailabilityService {
     }
 
     private boolean overlapsExistingTiming(DoctorAvailability window) {
-        Long noTimingToExclude = null;
         return availabilityRepo.countOverlaps(window.getDoctor().getId(), window.getDayOfWeek(),
-                window.getStartTime(), window.getEndTime(), noTimingToExclude) > 0;
+                window.getStartTime(), window.getEndTime(), window.getId()) > 0;
     }
 }

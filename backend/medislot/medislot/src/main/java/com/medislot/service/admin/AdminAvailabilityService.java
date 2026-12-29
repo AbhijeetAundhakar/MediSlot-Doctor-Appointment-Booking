@@ -11,5 +11,7 @@ public interface AdminAvailabilityService {
 
     AvailabilityResponse create(Long doctorId, AvailabilityRequest req);
 
+    AvailabilityResponse update(Long availabilityId, AvailabilityRequest req);
+
     void delete(Long availabilityId);
 }
