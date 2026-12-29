@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Plus, Stethoscope } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
-import DoctorsTable from '../../components/admin/DoctorsTable';
+import DoctorCardGrid from '../../components/admin/DoctorCardGrid';
 import ListFooter from '../../components/admin/ListFooter';
 import SearchForm from '../../components/admin/SearchForm';
 import AsyncContent from '../../components/common/AsyncContent';
@@ -14,7 +14,7 @@ import PageHeader from '../../components/common/PageHeader';
 import { useFetch } from '../../hooks/useFetch';
 import { getErrorMessage } from '../../utils/errorMessage';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 9;
 
 function toggleMessage({ fullName, active }) {
   return active
@@ -83,7 +83,9 @@ export default function DoctorsList() {
             />
           )}
         >
-          <DoctorsTable doctors={list} onToggleActive={setToggling} />
+          <Card.Body className="bg-body-tertiary">
+            <DoctorCardGrid doctors={list} onToggleActive={setToggling} />
+          </Card.Body>
           {doctors.data && <ListFooter data={doctors.data} noun="doctor" onPageChange={setPage} />}
         </AsyncContent>
       </Card>

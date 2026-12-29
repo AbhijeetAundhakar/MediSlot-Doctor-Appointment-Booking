@@ -1,8 +1,8 @@
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Card, Col, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Inbox, Plus, Stethoscope, Users } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
-import DoctorsTable from '../../components/admin/DoctorsTable';
+import DoctorCardGrid from '../../components/admin/DoctorCardGrid';
 import AppointmentTable from '../../components/common/AppointmentTable';
 import AsyncContent from '../../components/common/AsyncContent';
 import EmptyState from '../../components/common/EmptyState';
@@ -12,7 +12,8 @@ import StatCard from '../../components/common/StatCard';
 import WelcomeBanner from '../../components/common/WelcomeBanner';
 import { useFetch } from '../../hooks/useFetch';
 
-const ROWS_SHOWN = 5;
+const DOCTORS_SHOWN = 3;
+const APPOINTMENTS_SHOWN = 5;
 
 const COUNTS = [
   { key: 'totalDoctors', label: 'Doctors', icon: Stethoscope },
@@ -21,8 +22,8 @@ const COUNTS = [
   { key: 'pendingAppointments', label: 'Pending requests', icon: Inbox },
 ];
 
-const fetchDoctors = () => adminApi.listDoctors({ size: ROWS_SHOWN });
-const fetchAppointments = () => adminApi.listAppointments({ size: ROWS_SHOWN });
+const fetchDoctors = () => adminApi.listDoctors({ size: DOCTORS_SHOWN });
+const fetchAppointments = () => adminApi.listAppointments({ size: APPOINTMENTS_SHOWN });
 
 export default function AdminDashboard() {
   const dashboard = useFetch(adminApi.getDashboard);
@@ -62,7 +63,9 @@ export default function AdminDashboard() {
           isEmpty={doctorList.length === 0}
           empty={<EmptyState icon={Stethoscope} title="No doctors yet" message="Add the first doctor to start taking bookings." />}
         >
-          <DoctorsTable doctors={doctorList} />
+          <Card.Body className="bg-body-tertiary">
+            <DoctorCardGrid doctors={doctorList} />
+          </Card.Body>
         </AsyncContent>
       </SectionCard>
 
