@@ -1,0 +1,101 @@
+/* MediSlot design tokens. Most of the look comes from overriding Bootstrap's own variables,
+   so pages keep using plain Bootstrap classes and components. */
+:root {
+  --bs-body-font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-font-size: 0.9375rem;
+  --bs-body-color: #1e293b;
+  --bs-tertiary-bg: #f4f7fb;
+  --bs-tertiary-bg-rgb: 244, 247, 251;
+  --bs-secondary-color: #5b6b82;
+  --bs-heading-color: #0f1f3d;
+  --bs-border-color: #e2e8f1;
+  --bs-border-radius: 0.625rem;
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 0.875rem;
+  --bs-primary: #1d5fd1;
+  --bs-primary-rgb: 29, 95, 209;
+  --bs-primary-bg-subtle: #e8f0fd;
+  --bs-primary-border-subtle: #bcd3f8;
+  --bs-primary-text-emphasis: #17479c;
+  --bs-link-color-rgb: 29, 95, 209;
+  --bs-link-hover-color-rgb: 23, 71, 156;
+  --ms-shadow: 0 1px 2px rgb(15 31 61 / 4%), 0 4px 16px rgb(15 31 61 / 5%);
+  --ms-shadow-hover: 0 10px 28px rgb(15 31 61 / 12%);
+}
+
+/* One accent per role, set by data-role on the dashboard layout. */
+:root, [data-role='PATIENT'] { --ms-accent: #1d5fd1; --ms-accent-dark: #143f8c; --ms-accent-soft: #e8f0fd; }
+[data-role='DOCTOR'] { --ms-accent: #0f766e; --ms-accent-dark: #134e4a; --ms-accent-soft: #e0f5f2; }
+[data-role='ADMIN'] { --ms-accent: #4f46e5; --ms-accent-dark: #312e81; --ms-accent-soft: #ecebfd; }
+
+body { background-color: var(--bs-tertiary-bg); }
+h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 650; letter-spacing: -0.015em; }
+
+/* Bootstrap component themes */
+.btn { --bs-btn-font-weight: 500; }
+.btn-primary {
+  --bs-btn-bg: #1d5fd1; --bs-btn-border-color: #1d5fd1;
+  --bs-btn-hover-bg: #174fb0; --bs-btn-hover-border-color: #174fb0;
+  --bs-btn-active-bg: #17479c; --bs-btn-active-border-color: #17479c;
+  --bs-btn-disabled-bg: #1d5fd1; --bs-btn-disabled-border-color: #1d5fd1;
+}
+.btn-outline-primary {
+  --bs-btn-color: #1d5fd1; --bs-btn-border-color: #bcd3f8;
+  --bs-btn-hover-color: #17479c; --bs-btn-hover-bg: #e8f0fd; --bs-btn-hover-border-color: #1d5fd1;
+  --bs-btn-active-bg: #1d5fd1; --bs-btn-active-border-color: #1d5fd1;
+}
+.card {
+  --bs-card-border-color: var(--bs-border-color); --bs-card-border-radius: 1rem;
+  --bs-card-inner-border-radius: 1rem; --bs-card-cap-bg: transparent;
+  --bs-card-spacer-x: 1.25rem; --bs-card-spacer-y: 1.25rem;
+  box-shadow: var(--ms-shadow);
+}
+.table { --bs-table-hover-bg: #f7f9fd; }
+.table > :not(caption) > * > * { padding: 0.875rem 1.25rem; vertical-align: middle; }
+.table > thead th {
+  background: #f8fafd; color: var(--bs-secondary-color);
+  font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+}
+.table > tbody > tr:last-child > * { border-bottom: 0; }
+.pagination { --bs-pagination-active-bg: #1d5fd1; --bs-pagination-active-border-color: #1d5fd1; }
+.form-label { font-weight: 500; }
+.input-group-text { background: #f8fafd; color: var(--bs-secondary-color); }
+
+/* App shell */
+.app-sidebar { width: 256px; flex-shrink: 0; height: 100vh; position: sticky; top: 0; transition: width 0.2s ease; }
+.app-sidebar.collapsed { width: 80px; }
+.app-topbar { position: sticky; top: 0; z-index: 1020; min-height: 64px; }
+.app-content { max-width: 1320px; }
+.side-link {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem;
+  border-radius: var(--bs-border-radius); color: var(--bs-secondary-color); font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.side-link:hover { background: #f1f5fa; color: var(--bs-heading-color); }
+.side-link.active { background: var(--ms-accent-soft); color: var(--ms-accent-dark); }
+
+/* Shared pieces */
+.min-w-0 { min-width: 0; }
+.text-accent { color: var(--ms-accent); }
+.accent-chip { background: var(--ms-accent-soft); color: var(--ms-accent-dark); }
+.avatar { flex-shrink: 0; width: 40px; height: 40px; font-size: 0.875rem; }
+.avatar-lg { width: 60px; height: 60px; font-size: 1.125rem; }
+.icon-tile { flex-shrink: 0; width: 46px; height: 46px; border-radius: 0.75rem; }
+.card-hover { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.card-hover:hover { transform: translateY(-3px); box-shadow: var(--ms-shadow-hover); }
+.accent-gradient { background: linear-gradient(120deg, var(--ms-accent-dark), var(--ms-accent)); }
+.hero-gradient { background: linear-gradient(160deg, #ffffff 0%, #e3edfc 100%); }
+.photo { width: 100%; height: 100%; object-fit: cover; }
+.hero-photo { height: clamp(260px, 36vw, 440px); }
+.banner-photo { position: absolute; inset: 0 0 0 auto; width: 260px; object-position: center 20%; }
+.photo-caption { background: linear-gradient(transparent, rgb(10 25 55 / 85%)); }
+
+/* Tables */
+.cell-text { min-width: 14rem; }
+
+/* Booking */
+.choice-grid { display: grid; gap: 0.625rem; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.day-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(7, minmax(58px, 1fr)); overflow-x: auto; }
+
+@media (min-width: 992px) { .sticky-summary { position: sticky; top: 88px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
