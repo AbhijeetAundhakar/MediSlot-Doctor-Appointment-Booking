@@ -1,5 +1,5 @@
 import {
-  CalendarCheck, CalendarClock, CalendarDays, Inbox, LayoutDashboard, Search, Stethoscope, Users,
+  CalendarCheck, CalendarClock, CalendarDays, Clock, Inbox, LayoutDashboard, Search, Stethoscope, Users,
 } from 'lucide-react';
 
 export const MENU = {
@@ -14,6 +14,7 @@ export const MENU = {
     { label: 'Pending Requests', path: '/doctor/requests', icon: Inbox },
     { label: "Today's List", path: '/doctor/today', icon: CalendarCheck },
     { label: 'Upcoming', path: '/doctor/upcoming', icon: CalendarClock },
+    { label: 'My Availability', path: '/doctor/availability', icon: Clock },
   ],
   PATIENT: [
     { label: 'Dashboard', path: '/patient', icon: LayoutDashboard, end: true },

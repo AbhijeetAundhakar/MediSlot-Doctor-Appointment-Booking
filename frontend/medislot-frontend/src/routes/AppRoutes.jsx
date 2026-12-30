@@ -21,6 +21,7 @@ import DoctorDashboard from '../pages/doctor/DoctorDashboard';
 import PendingRequests from '../pages/doctor/PendingRequests';
 import TodayAppointments from '../pages/doctor/TodayAppointments';
 import UpcomingAppointments from '../pages/doctor/UpcomingAppointments';
+import MyAvailability from '../pages/doctor/MyAvailability';
 import PatientDashboard from '../pages/patient/PatientDashboard';
 import FindDoctors from '../pages/patient/FindDoctors';
 import BookAppointment from '../pages/patient/BookAppointment';
@@ -64,6 +65,7 @@ export default function AppRoutes() {
           <Route path="requests" element={<PendingRequests />} />
           <Route path="today" element={<TodayAppointments />} />
           <Route path="upcoming" element={<UpcomingAppointments />} />
+          <Route path="availability" element={<MyAvailability />} />
         </Route>
       </Route>
 

@@ -1,7 +1,7 @@
 import { Button, Col, Row } from 'react-bootstrap';
 import { WEEKDAYS } from '../../utils/formatters';
-import FormField from '../common/FormField';
-import SubmitButton from '../common/SubmitButton';
+import FormField from './FormField';
+import SubmitButton from './SubmitButton';
 
 // `onCancelEdit` is given only while an existing timing is being edited.
 export default function AvailabilityForm({ form, errors, submitting, onChange, onSubmit, onCancelEdit }) {
