@@ -1,22 +1,30 @@
-package com.medislot.dto.admin;
+package com.medislot.dto.common;
 
-public class AvailabilityResponse {
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
-    private Long id;
+public class AvailabilityRequest {
+
+    @NotNull
+    @Min(1)
+    @Max(7)
     private Integer dayOfWeek;
+
+    @NotBlank
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Start time must be HH:mm")
     private String startTime;
+
+    @NotBlank
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "End time must be HH:mm")
     private String endTime;
+
+    @Min(1)
     private Integer slotMinutes;
 
-    public AvailabilityResponse() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    public AvailabilityRequest() {
     }
 
     public Integer getDayOfWeek() {

@@ -1,18 +1,19 @@
-package com.medislot.service.admin;
+package com.medislot.service.common;
 
-import com.medislot.dto.admin.AvailabilityRequest;
-import com.medislot.dto.admin.AvailabilityResponse;
+import com.medislot.dto.common.AvailabilityRequest;
+import com.medislot.dto.common.AvailabilityResponse;
 import com.medislot.entity.Doctor;
 import com.medislot.entity.DoctorAvailability;
 import com.medislot.exception.BusinessRuleException;
 import com.medislot.exception.ResourceNotFoundException;
 import com.medislot.repository.common.DoctorAvailabilityRepository;
 import com.medislot.repository.common.DoctorRepository;
-import com.medislot.service.admin.impl.AdminAvailabilityServiceImpl;
+import com.medislot.service.common.impl.AvailabilityServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -21,11 +22,16 @@ import java.time.LocalTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AdminAvailabilityServiceTest {
+class AvailabilityServiceTest {
 
     private static final Long DOCTOR_ID = 1L;
     private static final Long TIMING_ID = 4L;
@@ -35,7 +41,7 @@ class AdminAvailabilityServiceTest {
 
     @Mock private DoctorRepository doctorRepo;
     @Mock private DoctorAvailabilityRepository availabilityRepo;
-    @InjectMocks private AdminAvailabilityServiceImpl availabilityService;
+    @InjectMocks private AvailabilityServiceImpl availabilityService;
 
     @Test
     void shouldUpdateTimingAndIgnoreItselfInTheOverlapCheck() {
@@ -51,11 +57,26 @@ class AdminAvailabilityServiceTest {
 
     @Test
     void shouldRefuseOverlapWithAnotherTiming() {
-        existingTiming();
+        DoctorAvailability timing = existingTiming();
         when(availabilityRepo.countOverlaps(DOCTOR_ID, TUESDAY, TWO_PM, FIVE_PM, TIMING_ID)).thenReturn(1L);
 
         assertThrows(BusinessRuleException.class,
                 () -> availabilityService.update(TIMING_ID, tuesday("14:00", "17:00")));
+        assertNull(timing.getStartTime(), "a refused change must not touch the saved timing");
+    }
+
+    @Test
+    void shouldLockTheDoctorBeforeCheckingOverlapOfANewTiming() {
+        when(doctorRepo.findByIdForUpdate(DOCTOR_ID)).thenReturn(Optional.of(doctor()));
+        when(availabilityRepo.countOverlaps(DOCTOR_ID, TUESDAY, TWO_PM, FIVE_PM, null)).thenReturn(1L);
+
+        assertThrows(BusinessRuleException.class,
+                () -> availabilityService.create(DOCTOR_ID, tuesday("14:00", "17:00")));
+
+        InOrder order = inOrder(doctorRepo, availabilityRepo);
+        order.verify(doctorRepo).findByIdForUpdate(DOCTOR_ID);
+        order.verify(availabilityRepo).countOverlaps(DOCTOR_ID, TUESDAY, TWO_PM, FIVE_PM, null);
+        verify(availabilityRepo, never()).save(any());
     }
 
     @ParameterizedTest
@@ -74,13 +95,20 @@ class AdminAvailabilityServiceTest {
                 () -> availabilityService.update(TIMING_ID, tuesday("14:00", "17:00")));
     }
 
-    private void existingTiming() {
-        Doctor doctor = new Doctor();
-        doctor.setId(DOCTOR_ID);
+    private DoctorAvailability existingTiming() {
+        Doctor doctor = doctor();
         DoctorAvailability timing = new DoctorAvailability();
         timing.setId(TIMING_ID);
         timing.setDoctor(doctor);
         when(availabilityRepo.findById(TIMING_ID)).thenReturn(Optional.of(timing));
+        when(doctorRepo.findByIdForUpdate(DOCTOR_ID)).thenReturn(Optional.of(doctor));
+        return timing;
+    }
+
+    private Doctor doctor() {
+        Doctor doctor = new Doctor();
+        doctor.setId(DOCTOR_ID);
+        return doctor;
     }
 
     private AvailabilityRequest tuesday(String start, String end) {

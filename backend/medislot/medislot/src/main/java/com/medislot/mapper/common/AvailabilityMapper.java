@@ -1,6 +1,6 @@
-package com.medislot.mapper.admin;
+package com.medislot.mapper.common;
 
-import com.medislot.dto.admin.AvailabilityResponse;
+import com.medislot.dto.common.AvailabilityResponse;
 import com.medislot.entity.DoctorAvailability;
 
 import static com.medislot.util.TimeFormats.HOUR_MINUTE;
