@@ -4,9 +4,9 @@ import { patientApi } from '../../api/patient/patientApi';
 import { useFetch } from '../../hooks/useFetch';
 import AsyncContent from '../common/AsyncContent';
 import EmptyState from '../common/EmptyState';
-import AppointmentRow from './AppointmentRow';
+import AppointmentRow from '../common/AppointmentRow';
 import NextVisit from './NextVisit';
-import SectionHeading from './SectionHeading';
+import SectionHeading from '../common/SectionHeading';
 
 const APPOINTMENTS_SHOWN = 5;
 

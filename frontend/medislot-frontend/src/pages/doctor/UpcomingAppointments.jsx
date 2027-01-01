@@ -1,16 +1,18 @@
 import { useCallback, useState } from 'react';
-import { Card } from 'react-bootstrap';
 import { CalendarClock } from 'lucide-react';
 import { doctorApi } from '../../api/doctor/doctorApi';
-import AppointmentTable from '../../components/common/AppointmentTable';
 import AsyncContent from '../../components/common/AsyncContent';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import RefreshButton from '../../components/common/RefreshButton';
+import ScheduleRow from '../../components/doctor/ScheduleRow';
 import { useFetch } from '../../hooks/useFetch';
+import { formatLongDate } from '../../utils/formatters';
+import { groupBy } from '../../utils/groupBy';
 
 const PAGE_SIZE = 10;
+const dayOf = (appointment) => appointment.appointmentDate;
 
 export default function UpcomingAppointments() {
   const [page, setPage] = useState(0);
@@ -28,7 +30,7 @@ export default function UpcomingAppointments() {
         subtitle="Confirmed appointments from tomorrow onwards, earliest first."
         actions={<RefreshButton onClick={upcoming.reload} />}
       />
-      <Card className="overflow-hidden">
+      <div className="panel">
         <AsyncContent
           request={upcoming}
           isEmpty={list.length === 0}
@@ -40,14 +42,21 @@ export default function UpcomingAppointments() {
             />
           )}
         >
-          <AppointmentTable appointments={list} person="patient" />
+          {groupBy(list, dayOf).map(([day, appointments]) => (
+            <section key={day} className="appointment-group">
+              <h2>{formatLongDate(day)}</h2>
+              <ul className="appointment-list">
+                {appointments.map((appointment) => <ScheduleRow key={appointment.id} appointment={appointment} />)}
+              </ul>
+            </section>
+          ))}
           {upcoming.data?.totalPages > 1 && (
-            <Card.Footer className="d-flex justify-content-end bg-white py-3">
+            <div className="panel-footer">
               <Pagination page={upcoming.data.page} totalPages={upcoming.data.totalPages} onChange={setPage} />
-            </Card.Footer>
+            </div>
           )}
         </AsyncContent>
-      </Card>
+      </div>
     </>
   );
 }

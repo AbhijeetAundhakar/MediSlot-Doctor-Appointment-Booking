@@ -1,7 +1,7 @@
 import { formatDate, formatExperience, formatTime } from '../../utils/formatters';
 import StatusBadge from '../common/StatusBadge';
 import SubmitButton from '../common/SubmitButton';
-import DateTile from './DateTile';
+import DateTile from '../common/DateTile';
 
 export default function BookingSummary({ doctor, date, startTime, submitting }) {
   return (

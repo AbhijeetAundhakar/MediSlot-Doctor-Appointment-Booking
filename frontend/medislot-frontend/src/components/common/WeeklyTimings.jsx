@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import { Clock } from 'lucide-react';
 import AsyncContent from './AsyncContent';
@@ -7,8 +6,7 @@ import AvailabilityForm from './AvailabilityForm';
 import ConfirmModal from './ConfirmModal';
 import EmptyState from './EmptyState';
 import ErrorAlert from './ErrorAlert';
-import SectionCard from './SectionCard';
-import TimingsTable from './TimingsTable';
+import WeekSchedule from './WeekSchedule';
 import { useFetch } from '../../hooks/useFetch';
 import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { formatTime, weekdayName } from '../../utils/formatters';
@@ -121,38 +119,37 @@ export default function WeeklyTimings({
 
   return (
     <>
-      <Row className="g-4">
-        <Col lg={4}>
-          <SectionCard title={editingId ? 'Edit timing' : 'Add timing'} subtitle={`Split into ${SLOT_MINUTES}-minute slots`}>
-            {formError && <ErrorAlert message={formError} />}
-            <AvailabilityForm
-              form={form}
-              errors={fieldErrors}
-              submitting={submitting}
-              onChange={onChange}
-              onSubmit={onSubmit}
-              onCancelEdit={editingId ? closeEdit : undefined}
-            />
-          </SectionCard>
-        </Col>
-        <Col lg={8}>
-          <SectionCard title="Weekly timings" flush>
-            <AsyncContent
-              request={timings}
-              isEmpty={list.length === 0}
-              empty={(
-                <EmptyState
-                  icon={Clock}
-                  title="No timings yet"
-                  message="Add a weekly window such as Monday 10:00 to 13:00."
-                />
-              )}
-            >
-              <TimingsTable timings={list} onEdit={onEdit} onDelete={setPendingDelete} />
-            </AsyncContent>
-          </SectionCard>
-        </Col>
-      </Row>
+      <div className="timings-layout">
+        <section className="panel timings-form">
+          <h2>{editingId ? 'Edit timing' : 'Add timing'}</h2>
+          <p>Split into {SLOT_MINUTES}-minute slots</p>
+          {formError && <ErrorAlert message={formError} />}
+          <AvailabilityForm
+            key={editingId ?? 'new'}
+            form={form}
+            errors={fieldErrors}
+            submitting={submitting}
+            onChange={onChange}
+            onSubmit={onSubmit}
+            onCancelEdit={editingId ? closeEdit : undefined}
+          />
+        </section>
+        <section className="panel">
+          <AsyncContent
+            request={timings}
+            isEmpty={list.length === 0}
+            empty={(
+              <EmptyState
+                icon={Clock}
+                title="No timings yet"
+                message="Add a weekly window such as Monday 10:00 to 13:00."
+              />
+            )}
+          >
+            <WeekSchedule timings={list} editingId={editingId} onEdit={onEdit} onDelete={setPendingDelete} />
+          </AsyncContent>
+        </section>
+      </div>
 
       <ConfirmModal
         show={Boolean(pendingDelete)}

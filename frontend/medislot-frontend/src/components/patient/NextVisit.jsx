@@ -1,7 +1,7 @@
 import { daysFromToday } from '../../utils/dateRules';
 import { formatTime } from '../../utils/formatters';
 import StatusBadge from '../common/StatusBadge';
-import DateTile from './DateTile';
+import DateTile from '../common/DateTile';
 
 function whenText(isoDate) {
   const days = daysFromToday(isoDate);

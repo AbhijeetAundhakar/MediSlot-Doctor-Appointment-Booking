@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
-import { Button, Card } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import { Check, Inbox, X } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { doctorApi } from '../../api/doctor/doctorApi';
-import AppointmentTable from '../../components/common/AppointmentTable';
+import AppointmentRow from '../../components/common/AppointmentRow';
 import AsyncContent from '../../components/common/AsyncContent';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
@@ -11,8 +10,8 @@ import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import RefreshButton from '../../components/common/RefreshButton';
 import RejectModal from '../../components/doctor/RejectModal';
+import RequestActions from '../../components/doctor/RequestActions';
 import { useFetch } from '../../hooks/useFetch';
-import { isPastSlot } from '../../utils/dateRules';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { formatDate, formatTime } from '../../utils/formatters';
 
@@ -65,22 +64,6 @@ export default function PendingRequests() {
   const onApprove = () => saveDecision(() => doctorApi.approve(approving.id), 'Appointment confirmed');
   const onReject = (remark) => saveDecision(() => doctorApi.reject(rejecting.id, remark), 'Request rejected');
 
-  const renderActions = (appointment) => {
-    const passed = isPastSlot(appointment.appointmentDate, appointment.startTime);
-    return (
-      <div className="d-flex justify-content-end align-items-center gap-2">
-        {passed ? <span className="small text-secondary">Time has passed</span> : (
-          <Button size="sm" onClick={() => setApproving(appointment)}>
-            <Check size={15} className="me-1" aria-hidden="true" /> Approve
-          </Button>
-        )}
-        <Button size="sm" variant="outline-danger" onClick={() => setRejecting(appointment)}>
-          <X size={15} className="me-1" aria-hidden="true" /> Reject
-        </Button>
-      </div>
-    );
-  };
-
   return (
     <>
       <PageHeader
@@ -89,27 +72,36 @@ export default function PendingRequests() {
         actions={<RefreshButton onClick={requests.reload} />}
       />
 
-      <Card className="overflow-hidden">
+      <div className="panel">
         <AsyncContent
           request={requests}
           isEmpty={list.length === 0}
           empty={<EmptyState icon={Inbox} title="No pending requests" message="New requests from patients will appear here." />}
         >
-          <AppointmentTable appointments={list} person="patient" renderActions={renderActions} />
+          <ul className="appointment-list request-list">
+            {list.map((appointment) => (
+              <AppointmentRow
+                key={appointment.id}
+                appointment={appointment}
+                person="patient"
+                action={<RequestActions appointment={appointment} onApprove={setApproving} onReject={setRejecting} />}
+              />
+            ))}
+          </ul>
           {requests.data?.totalPages > 1 && (
-            <Card.Footer className="d-flex justify-content-end bg-white py-3">
+            <div className="panel-footer">
               <Pagination page={requests.data.page} totalPages={requests.data.totalPages} onChange={setPage} />
-            </Card.Footer>
+            </div>
           )}
         </AsyncContent>
-      </Card>
+      </div>
 
       <ConfirmModal
         show={Boolean(approving)}
         title="Approve request"
         message={approving ? approveMessage(approving) : ''}
         confirmLabel="Approve"
-        confirmVariant="primary"
+        confirmVariant="ink"
         busy={saving}
         onConfirm={onApprove}
         onCancel={closeModals}

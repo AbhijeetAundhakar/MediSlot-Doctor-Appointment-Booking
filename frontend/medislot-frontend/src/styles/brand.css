@@ -52,6 +52,10 @@
 .confirm-modal .modal-header, .confirm-modal .modal-footer { border: 0; }
 .confirm-modal .modal-title { color: var(--ms-ink); font-size: 1.25rem; }
 .confirm-modal .modal-body { padding-block: 0 0.5rem; color: var(--ms-ink-muted); line-height: 1.6; }
+.confirm-modal .form-label { color: var(--ms-ink); }
+.confirm-modal .form-control { border-radius: 10px; }
+.confirm-modal .form-control:not(.is-invalid) { border-color: #a9b6c3; }
+.confirm-modal .form-control:not(.is-invalid):focus { border-color: var(--ms-ink); box-shadow: 0 0 0 4px rgb(13 127 119 / 22%); }
 
 /* Public header and footer */
 .public-header {

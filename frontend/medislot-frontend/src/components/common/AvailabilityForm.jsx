@@ -13,6 +13,7 @@ export default function AvailabilityForm({ form, errors, submitting, onChange, o
         value={form.dayOfWeek}
         onChange={onChange('dayOfWeek')}
         error={errors.dayOfWeek}
+        autoFocus={Boolean(onCancelEdit)}
       >
         <option value="">Select weekday</option>
         {WEEKDAYS.map((day) => (
@@ -20,18 +21,18 @@ export default function AvailabilityForm({ form, errors, submitting, onChange, o
         ))}
       </FormField>
       <Row className="gx-3">
-        <Col sm={6} lg={12} xl={6}>
+        <Col xs={6} lg={12} xl={6}>
           <FormField label="From" type="time" value={form.startTime} onChange={onChange('startTime')} error={errors.startTime} />
         </Col>
-        <Col sm={6} lg={12} xl={6}>
+        <Col xs={6} lg={12} xl={6}>
           <FormField label="To" type="time" value={form.endTime} onChange={onChange('endTime')} error={errors.endTime} />
         </Col>
       </Row>
-      <SubmitButton submitting={submitting} className="w-100">
+      <SubmitButton variant="ink" submitting={submitting} className="w-100">
         {onCancelEdit ? 'Save changes' : 'Add timing'}
       </SubmitButton>
       {onCancelEdit && (
-        <Button variant="outline-secondary" className="w-100 mt-2" onClick={onCancelEdit} disabled={submitting}>
+        <Button variant="quiet" className="w-100 mt-2" onClick={onCancelEdit} disabled={submitting}>
           Cancel
         </Button>
       )}

@@ -8,7 +8,7 @@ import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import DoctorCard from '../../components/patient/DoctorCard';
 import NextAppointments from '../../components/patient/NextAppointments';
-import SectionHeading from '../../components/patient/SectionHeading';
+import SectionHeading from '../../components/common/SectionHeading';
 import { STEPS } from '../../config/landingContent';
 import { useAuth } from '../../hooks/useAuth';
 import { useFetch } from '../../hooks/useFetch';

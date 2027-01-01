@@ -10,12 +10,13 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
-import AppointmentRow from '../../components/patient/AppointmentRow';
+import AppointmentRow from '../../components/common/AppointmentRow';
 import { STATUS_VARIANT } from '../../constants/appointmentStatus';
 import { useFetch } from '../../hooks/useFetch';
 import { canCancel } from '../../utils/appointmentRules';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { formatDate, formatMonth, formatTime, statusLabel } from '../../utils/formatters';
+import { groupBy } from '../../utils/groupBy';
 
 const PAGE_SIZE = 10;
 const STATUS_OPTIONS = [
@@ -23,15 +24,7 @@ const STATUS_OPTIONS = [
   ...Object.keys(STATUS_VARIANT).map((status) => ({ value: status, label: statusLabel(status) })),
 ];
 
-// The list arrives sorted by date, so appointments of one month are next to each other.
-function groupByMonth(appointments) {
-  const months = new Map();
-  appointments.forEach((appointment) => {
-    const month = formatMonth(appointment.appointmentDate);
-    months.set(month, [...(months.get(month) ?? []), appointment]);
-  });
-  return [...months];
-}
+const monthOf = (appointment) => formatMonth(appointment.appointmentDate);
 
 function cancelMessage({ doctor, appointmentDate, startTime }) {
   return `Cancel your appointment with ${doctor.fullName} on ${formatDate(appointmentDate)} at ${formatTime(startTime)}? `
@@ -107,8 +100,8 @@ export default function MyAppointments() {
             />
           )}
         >
-          {groupByMonth(list).map(([month, appointmentsOfMonth]) => (
-            <section key={month} className="appointment-month">
+          {groupBy(list, monthOf).map(([month, appointmentsOfMonth]) => (
+            <section key={month} className="appointment-group">
               <h2>{month}</h2>
               <ul className="appointment-list">
                 {appointmentsOfMonth.map((appointment) => (

@@ -24,10 +24,10 @@ export default function RejectModal({ appointment, busy, onReject, onCancel }) {
   };
 
   return (
-    <Modal show onHide={busy ? undefined : onCancel} centered>
+    <Modal show onHide={busy ? undefined : onCancel} centered contentClassName="confirm-modal">
       <form onSubmit={onSubmit}>
         <Modal.Header closeButton={!busy}>
-          <Modal.Title as="h2" className="h5">Reject request</Modal.Title>
+          <Modal.Title as="h2">Reject request</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <p>Tell {appointment.patient.fullName} why you cannot take this appointment.</p>
@@ -44,7 +44,7 @@ export default function RejectModal({ appointment, busy, onReject, onCancel }) {
           />
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="outline-secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
+          <Button variant="quiet" onClick={onCancel} disabled={busy}>Cancel</Button>
           <SubmitButton variant="danger" submitting={busy}>Reject request</SubmitButton>
         </Modal.Footer>
       </form>
