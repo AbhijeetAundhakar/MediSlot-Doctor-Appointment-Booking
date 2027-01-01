@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Mail, Phone, User } from 'lucide-react';
 import { authApi } from '../../api/common/authApi';
-import AuthCard from '../../components/common/AuthCard';
+import AuthSplit from '../../components/auth/AuthSplit';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import FormField from '../../components/common/FormField';
 import PasswordField from '../../components/common/PasswordField';
@@ -86,54 +85,50 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthCard title="Create your account" subtitle="Sign up as a patient to book appointments.">
+    <AuthSplit title="Create your account" subtitle="Sign up as a patient to book appointments." wide>
       {formError && <ErrorAlert message={formError} />}
       <form onSubmit={onSubmit} noValidate>
         <FormField label="Full name" icon={User} value={form.fullName} onChange={onChange('fullName')} error={fieldErrors.fullName} autoComplete="name" />
-        <FormField label="Email" type="email" icon={Mail} value={form.email} onChange={onChange('email')} error={fieldErrors.email} autoComplete="username" />
-        <PasswordField
-          label="Password"
-          hint={PASSWORD_HINT}
-          value={form.password}
-          onChange={onChange('password')}
-          error={fieldErrors.password}
-          autoComplete="new-password"
-        />
-        <PasswordField
-          label="Confirm password"
-          value={form.confirmPassword}
-          onChange={onChange('confirmPassword')}
-          error={fieldErrors.confirmPassword}
-          autoComplete="new-password"
-        />
-        <FormField label="Phone" optional type="tel" icon={Phone} value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} autoComplete="tel" />
-        <Row>
-          <Col sm={6}>
-            <FormField
-              label="Date of birth"
-              optional
-              type="date"
-              max={todayIso()}
-              value={form.dateOfBirth}
-              onChange={onChange('dateOfBirth')}
-              error={fieldErrors.dateOfBirth}
-              autoComplete="bday"
-            />
-          </Col>
-          <Col sm={6}>
-            <FormField label="Gender" optional as="select" value={form.gender} onChange={onChange('gender')} error={fieldErrors.gender}>
-              <option value="">Select gender</option>
-              <option value="FEMALE">Female</option>
-              <option value="MALE">Male</option>
-              <option value="OTHER">Other</option>
-            </FormField>
-          </Col>
-        </Row>
-        <SubmitButton submitting={submitting} size="lg" className="w-100 mt-2">Sign Up</SubmitButton>
+        <div className="auth-pair">
+          <FormField label="Email" type="email" icon={Mail} value={form.email} onChange={onChange('email')} error={fieldErrors.email} autoComplete="username" />
+          <FormField label="Phone" optional type="tel" icon={Phone} value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} autoComplete="tel" />
+          <PasswordField
+            label="Password"
+            hint={PASSWORD_HINT}
+            value={form.password}
+            onChange={onChange('password')}
+            error={fieldErrors.password}
+            autoComplete="new-password"
+          />
+          <PasswordField
+            label="Confirm password"
+            value={form.confirmPassword}
+            onChange={onChange('confirmPassword')}
+            error={fieldErrors.confirmPassword}
+            autoComplete="new-password"
+          />
+          <FormField
+            label="Date of birth"
+            optional
+            type="date"
+            max={todayIso()}
+            value={form.dateOfBirth}
+            onChange={onChange('dateOfBirth')}
+            error={fieldErrors.dateOfBirth}
+            autoComplete="bday"
+          />
+          <FormField label="Gender" optional as="select" value={form.gender} onChange={onChange('gender')} error={fieldErrors.gender}>
+            <option value="">Select gender</option>
+            <option value="FEMALE">Female</option>
+            <option value="MALE">Male</option>
+            <option value="OTHER">Other</option>
+          </FormField>
+        </div>
+        <SubmitButton submitting={submitting} variant="ink" size="lg" className="w-100 mt-2">Sign Up</SubmitButton>
       </form>
-      <p className="text-center mt-4 mb-0">
+      <p className="auth-switch">
         Already have an account? <Link to="/login">Login</Link>
       </p>
-    </AuthCard>
+    </AuthSplit>
   );
 }
