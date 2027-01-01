@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Card, Col, Form, Row } from 'react-bootstrap';
 import { Stethoscope } from 'lucide-react';
 import { doctorDirectoryApi } from '../../api/common/doctorDirectoryApi';
 import { specializationApi } from '../../api/common/specializationApi';
 import AsyncContent from '../../components/common/AsyncContent';
+import ChipFilter from '../../components/common/ChipFilter';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import Loader from '../../components/common/Loader';
@@ -28,42 +28,28 @@ export default function FindDoctors() {
   }
 
   const list = doctors.data?.content ?? [];
+  const options = [
+    { value: '', label: 'All' },
+    ...(specializations.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
+  ];
 
   return (
     <>
-      <PageHeader
-        title="Find doctors"
-        subtitle="Choose a doctor to see their free slots."
-        actions={(
-          <Form.Select
-            value={specializationId}
-            onChange={(e) => setSpecializationId(e.target.value)}
-            aria-label="Filter by specialization"
-          >
-            <option value="">All specializations</option>
-            {(specializations.data ?? []).map((item) => (
-              <option key={item.id} value={item.id}>{item.name}</option>
-            ))}
-          </Form.Select>
-        )}
-      />
+      <PageHeader title="Find doctors" subtitle="Choose a doctor to see their free slots." />
+      <ChipFilter label="Filter by specialization" options={options} value={specializationId} onChange={setSpecializationId} />
 
       <AsyncContent
         request={doctors}
         isEmpty={list.length === 0}
         empty={(
-          <Card>
+          <div className="panel">
             <EmptyState icon={Stethoscope} title="No doctors found" message="Try another specialization." />
-          </Card>
+          </div>
         )}
       >
-        <Row className="g-3">
-          {list.map((doctor) => (
-            <Col key={doctor.id} md={6} xl={4}>
-              <DoctorCard doctor={doctor} />
-            </Col>
-          ))}
-        </Row>
+        <div className="doctor-grid">
+          {list.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />)}
+        </div>
       </AsyncContent>
     </>
   );

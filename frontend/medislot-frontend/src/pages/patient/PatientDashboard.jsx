@@ -1,65 +1,60 @@
 import { useCallback } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Stethoscope } from 'lucide-react';
 import { doctorDirectoryApi } from '../../api/common/doctorDirectoryApi';
-import patientBanner from '../../assets/images/patient-banner.webp';
 import AsyncContent from '../../components/common/AsyncContent';
 import EmptyState from '../../components/common/EmptyState';
-import IconTile from '../../components/common/IconTile';
-import SectionCard from '../../components/common/SectionCard';
-import WelcomeBanner from '../../components/common/WelcomeBanner';
+import PageHeader from '../../components/common/PageHeader';
 import DoctorCard from '../../components/patient/DoctorCard';
 import NextAppointments from '../../components/patient/NextAppointments';
+import SectionHeading from '../../components/patient/SectionHeading';
 import { STEPS } from '../../config/landingContent';
+import { useAuth } from '../../hooks/useAuth';
 import { useFetch } from '../../hooks/useFetch';
 
 const DOCTORS_SHOWN = 3;
 
 export default function PatientDashboard() {
+  const { user } = useAuth();
   const fetchDoctors = useCallback(() => doctorDirectoryApi.list({ size: DOCTORS_SHOWN }), []);
   const doctors = useFetch(fetchDoctors);
   const list = doctors.data?.content ?? [];
 
   return (
     <>
-      <WelcomeBanner
-        text="Find a doctor, pick a free slot and send your request online."
-        image={patientBanner}
-        action={<Button as={Link} to="/patient/doctors" variant="light">Book appointment</Button>}
+      <PageHeader
+        title={`Welcome, ${user.fullName}`}
+        subtitle="Find a doctor, pick a free slot and send your request online."
+        actions={<Button as={Link} to="/patient/doctors" variant="ink" size="lg">Book appointment</Button>}
       />
 
       <NextAppointments />
 
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="h5 mb-0">Doctors</h2>
-        <Link to="/patient/doctors" className="fw-medium text-decoration-none">View all</Link>
-      </div>
-      <AsyncContent
-        request={doctors}
-        isEmpty={list.length === 0}
-        empty={<EmptyState icon={Stethoscope} message="No doctors are taking bookings right now." />}
-      >
-        <Row className="g-3">
-          {list.map((doctor) => (
-            <Col key={doctor.id} md={6} xl={4}><DoctorCard doctor={doctor} /></Col>
-          ))}
-        </Row>
-      </AsyncContent>
+      <section className="page-section">
+        <SectionHeading title="Doctors" to="/patient/doctors" />
+        <AsyncContent
+          request={doctors}
+          isEmpty={list.length === 0}
+          empty={<div className="panel"><EmptyState icon={Stethoscope} message="No doctors are taking bookings right now." /></div>}
+        >
+          <div className="doctor-grid">
+            {list.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />)}
+          </div>
+        </AsyncContent>
+      </section>
 
-      <SectionCard title="How booking works" className="mt-4">
-        <Row className="g-3">
+      <section className="page-section">
+        <SectionHeading title="How booking works" />
+        <ol className="help-steps">
           {STEPS.map((step) => (
-            <Col key={step.title} md={4} className="d-flex gap-3">
-              <IconTile icon={step.icon} />
-              <div>
-                <h3 className="h6 mb-1">{step.title}</h3>
-                <p className="small text-secondary mb-0">{step.text}</p>
-              </div>
-            </Col>
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
           ))}
-        </Row>
-      </SectionCard>
+        </ol>
+      </section>
     </>
   );
 }

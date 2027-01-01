@@ -19,6 +19,11 @@ export function nextDaysIso(count) {
   return Array.from({ length: count }, (_, index) => maxBookDateIso(index));
 }
 
+export function daysFromToday(isoDate) {
+  const dayInMs = 24 * 60 * 60 * 1000;
+  return Math.round((new Date(`${isoDate}T00:00`) - new Date(`${todayIso()}T00:00`)) / dayInMs);
+}
+
 export function isPastSlot(isoDate, startTime) {
   return new Date(`${isoDate}T${startTime}`) < new Date();
 }

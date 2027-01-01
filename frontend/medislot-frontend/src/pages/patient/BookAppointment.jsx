@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { ArrowLeft, CalendarX } from 'lucide-react';
@@ -11,7 +11,6 @@ import ErrorAlert from '../../components/common/ErrorAlert';
 import FormField from '../../components/common/FormField';
 import Loader from '../../components/common/Loader';
 import PageHeader from '../../components/common/PageHeader';
-import SectionCard from '../../components/common/SectionCard';
 import BookingSummary from '../../components/patient/BookingSummary';
 import DayPicker from '../../components/patient/DayPicker';
 import SlotGrid from '../../components/patient/SlotGrid';
@@ -116,57 +115,59 @@ export default function BookAppointment() {
         title="Book appointment"
         subtitle="Pick a day and a free slot, then tell the doctor why you are visiting."
         actions={(
-          <Button as={Link} to="/patient/doctors" variant="outline-secondary">
+          <Button as={Link} to="/patient/doctors" variant="line">
             <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
           </Button>
         )}
       />
 
-      <form onSubmit={onSubmit}>
-        <Row className="g-4">
-          <Col lg={8}>
-            <SectionCard title="Choose a day" className="mb-4">
-              <DayPicker selected={date} onSelect={selectDate} />
-              <FormField
-                label="Or pick another date"
-                hint={`Bookings are open until ${formatDate(maxBookDateIso())}`}
-                type="date"
-                value={date}
-                min={todayIso()}
-                max={maxBookDateIso()}
-                onChange={(e) => selectDate(e.target.value)}
-              />
-            </SectionCard>
+      <form onSubmit={onSubmit} className="booking-layout">
+        <div className="panel booking-steps-panel">
+          <section>
+            <h2>Choose a day</h2>
+            <DayPicker selected={date} onSelect={selectDate} />
+            <FormField
+              label="Or pick another date"
+              hint={`Bookings are open until ${formatDate(maxBookDateIso())}`}
+              type="date"
+              value={date}
+              min={todayIso()}
+              max={maxBookDateIso()}
+              onChange={(e) => selectDate(e.target.value)}
+            />
+          </section>
 
-            <SectionCard title="Available slots" subtitle={formatDate(date)} className="mb-4">
-              <AsyncContent
-                request={slots}
-                isEmpty={slotList.length === 0}
-                empty={<EmptyState icon={CalendarX} message="Doctor is not available on this day" />}
-              >
-                <SlotGrid slots={slotList} selected={selected} onSelect={selectSlot} />
-              </AsyncContent>
-              {fieldErrors.slot && <div className="text-danger small" role="alert">{fieldErrors.slot}</div>}
-            </SectionCard>
+          <section>
+            <h2>Available slots</h2>
+            <p>{formatDate(date)}</p>
+            <AsyncContent
+              request={slots}
+              isEmpty={slotList.length === 0}
+              empty={<EmptyState icon={CalendarX} message="Doctor is not available on this day" />}
+            >
+              <SlotGrid slots={slotList} selected={selected} onSelect={selectSlot} />
+            </AsyncContent>
+            {fieldErrors.slot && <div className="text-danger small" role="alert">{fieldErrors.slot}</div>}
+          </section>
 
-            <SectionCard title="Reason for visit">
-              <FormField
-                label="Reason"
-                as="textarea"
-                rows={3}
-                value={reason}
-                onChange={onReasonChange}
-                error={fieldErrors.reason}
-                hint={`${reason.trim().length}/${MAX_REASON_LENGTH} characters`}
-              />
-            </SectionCard>
-          </Col>
+          <section>
+            <h2>Reason for visit</h2>
+            <FormField
+              label="Reason"
+              as="textarea"
+              rows={3}
+              value={reason}
+              onChange={onReasonChange}
+              error={fieldErrors.reason}
+              hint={`${reason.trim().length}/${MAX_REASON_LENGTH} characters`}
+            />
+          </section>
+        </div>
 
-          <Col lg={4}>
-            {formError && <ErrorAlert message={formError} />}
-            <BookingSummary doctor={info} date={date} startTime={selected} submitting={submitting} />
-          </Col>
-        </Row>
+        <div className="booking-side">
+          {formError && <ErrorAlert message={formError} />}
+          <BookingSummary doctor={info} date={date} startTime={selected} submitting={submitting} />
+        </div>
       </form>
     </>
   );

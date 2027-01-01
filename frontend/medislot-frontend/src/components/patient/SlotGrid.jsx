@@ -1,4 +1,3 @@
-import { Button } from 'react-bootstrap';
 import { formatTime } from '../../utils/formatters';
 
 const PERIODS = [
@@ -19,23 +18,23 @@ function groupByPeriod(slots) {
 function SlotButton({ slot, isSelected, onSelect }) {
   const booked = slot.status === 'BOOKED';
   return (
-    <Button
+    <button
       type="button"
+      className="choice choice-slot"
       disabled={booked}
-      variant={booked ? 'light' : isSelected ? 'primary' : 'outline-primary'}
       aria-pressed={isSelected}
       onClick={() => onSelect(slot.startTime)}
     >
-      <span className={booked ? 'text-decoration-line-through' : undefined}>{formatTime(slot.startTime)}</span>
-      {booked && <span className="d-block small">Booked</span>}
-    </Button>
+      <strong>{formatTime(slot.startTime)}</strong>
+      {booked && <span>Booked</span>}
+    </button>
   );
 }
 
 export default function SlotGrid({ slots, selected, onSelect }) {
   return groupByPeriod(slots).map((group) => (
-    <div key={group.label} className="mb-3">
-      <div className="small text-secondary fw-medium mb-2">{group.label}</div>
+    <div key={group.label} className="slot-period">
+      <h3>{group.label}</h3>
       <div className="choice-grid">
         {group.slots.map((slot) => (
           <SlotButton

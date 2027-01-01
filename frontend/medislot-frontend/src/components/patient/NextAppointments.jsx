@@ -2,10 +2,11 @@ import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { patientApi } from '../../api/patient/patientApi';
 import { useFetch } from '../../hooks/useFetch';
-import AppointmentTable from '../common/AppointmentTable';
 import AsyncContent from '../common/AsyncContent';
 import EmptyState from '../common/EmptyState';
-import SectionCard from '../common/SectionCard';
+import AppointmentRow from './AppointmentRow';
+import NextVisit from './NextVisit';
+import SectionHeading from './SectionHeading';
 
 const APPOINTMENTS_SHOWN = 5;
 
@@ -13,28 +14,35 @@ const fetchNextAppointments = () => patientApi.listAppointments({ upcoming: true
 
 export default function NextAppointments() {
   const appointments = useFetch(fetchNextAppointments);
-  const list = appointments.data?.content ?? [];
+  const [next, ...later] = appointments.data?.content ?? [];
 
   return (
-    <SectionCard
-      title="Next appointments"
-      action={<Link to="/patient/appointments" className="fw-medium text-decoration-none">View all</Link>}
-      className="mb-4"
-      flush
-    >
+    <section className="page-section">
+      <SectionHeading title="Next appointments" to="/patient/appointments" />
       <AsyncContent
         request={appointments}
-        isEmpty={list.length === 0}
+        isEmpty={!next}
         empty={(
-          <EmptyState
-            title="No upcoming appointments"
-            message="Find a doctor and send a request to see it here."
-            action={<Button as={Link} to="/patient/doctors">Find a doctor</Button>}
-          />
+          <div className="panel">
+            <EmptyState
+              title="No upcoming appointments"
+              message="Find a doctor and send a request to see it here."
+              action={<Button as={Link} to="/patient/doctors" variant="ink">Find a doctor</Button>}
+            />
+          </div>
         )}
       >
-        <AppointmentTable appointments={list} person="doctor" />
+        {next && (
+          <div className="panel">
+            <NextVisit appointment={next} />
+            {later.length > 0 && (
+              <ul className="appointment-list">
+                {later.map((appointment) => <AppointmentRow key={appointment.id} appointment={appointment} />)}
+              </ul>
+            )}
+          </div>
+        )}
       </AsyncContent>
-    </SectionCard>
+    </section>
   );
 }

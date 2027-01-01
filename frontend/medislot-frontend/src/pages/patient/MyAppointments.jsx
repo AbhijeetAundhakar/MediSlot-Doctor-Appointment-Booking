@@ -1,22 +1,37 @@
 import { useCallback, useState } from 'react';
-import { Button, Card } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { CalendarDays, Plus, X } from 'lucide-react';
+import { CalendarDays, Plus } from 'lucide-react';
 import { patientApi } from '../../api/patient/patientApi';
-import AppointmentTable from '../../components/common/AppointmentTable';
 import AsyncContent from '../../components/common/AsyncContent';
+import ChipFilter from '../../components/common/ChipFilter';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
-import StatusSelect from '../../components/common/StatusSelect';
+import AppointmentRow from '../../components/patient/AppointmentRow';
+import { STATUS_VARIANT } from '../../constants/appointmentStatus';
 import { useFetch } from '../../hooks/useFetch';
 import { canCancel } from '../../utils/appointmentRules';
 import { getErrorMessage } from '../../utils/errorMessage';
-import { formatDate, formatTime } from '../../utils/formatters';
+import { formatDate, formatMonth, formatTime, statusLabel } from '../../utils/formatters';
 
 const PAGE_SIZE = 10;
+const STATUS_OPTIONS = [
+  { value: '', label: 'All' },
+  ...Object.keys(STATUS_VARIANT).map((status) => ({ value: status, label: statusLabel(status) })),
+];
+
+// The list arrives sorted by date, so appointments of one month are next to each other.
+function groupByMonth(appointments) {
+  const months = new Map();
+  appointments.forEach((appointment) => {
+    const month = formatMonth(appointment.appointmentDate);
+    months.set(month, [...(months.get(month) ?? []), appointment]);
+  });
+  return [...months];
+}
 
 function cancelMessage({ doctor, appointmentDate, startTime }) {
   return `Cancel your appointment with ${doctor.fullName} on ${formatDate(appointmentDate)} at ${formatTime(startTime)}? `
@@ -36,8 +51,8 @@ export default function MyAppointments() {
   const appointments = useFetch(fetchAppointments);
   const list = appointments.data?.content ?? [];
 
-  const onStatusChange = (e) => {
-    setStatus(e.target.value);
+  const onStatusChange = (nextStatus) => {
+    setStatus(nextStatus);
     setPage(0);
   };
 
@@ -62,10 +77,8 @@ export default function MyAppointments() {
     }
   };
 
-  const renderActions = (appointment) => canCancel(appointment) && (
-    <Button size="sm" variant="outline-danger" onClick={() => setCancelling(appointment)}>
-      <X size={15} className="me-1" aria-hidden="true" /> Cancel
-    </Button>
+  const renderAction = (appointment) => canCancel(appointment) && (
+    <Button variant="quiet" className="btn-cancel" onClick={() => setCancelling(appointment)}>Cancel</Button>
   );
 
   return (
@@ -74,19 +87,15 @@ export default function MyAppointments() {
         title="My appointments"
         subtitle="Follow your requests and see what the doctor decided."
         actions={(
-          <Button as={Link} to="/patient/doctors">
+          <Button as={Link} to="/patient/doctors" variant="ink">
             <Plus size={18} className="me-1" aria-hidden="true" /> Book appointment
           </Button>
         )}
       />
 
-      <Card className="overflow-hidden">
-        <Card.Header className="py-3">
-          <div className="col-sm-6 col-md-4 col-xl-3">
-            <StatusSelect value={status} onChange={onStatusChange} />
-          </div>
-        </Card.Header>
+      <ChipFilter label="Filter by status" options={STATUS_OPTIONS} value={status} onChange={onStatusChange} />
 
+      <div className="panel">
         <AsyncContent
           request={appointments}
           isEmpty={list.length === 0}
@@ -98,14 +107,23 @@ export default function MyAppointments() {
             />
           )}
         >
-          <AppointmentTable appointments={list} person="doctor" renderActions={renderActions} />
+          {groupByMonth(list).map(([month, appointmentsOfMonth]) => (
+            <section key={month} className="appointment-month">
+              <h2>{month}</h2>
+              <ul className="appointment-list">
+                {appointmentsOfMonth.map((appointment) => (
+                  <AppointmentRow key={appointment.id} appointment={appointment} action={renderAction(appointment)} />
+                ))}
+              </ul>
+            </section>
+          ))}
           {appointments.data?.totalPages > 1 && (
-            <Card.Footer className="d-flex justify-content-end bg-white py-3">
+            <div className="panel-footer">
               <Pagination page={appointments.data.page} totalPages={appointments.data.totalPages} onChange={setPage} />
-            </Card.Footer>
+            </div>
           )}
         </AsyncContent>
-      </Card>
+      </div>
 
       <ConfirmModal
         show={Boolean(cancelling)}

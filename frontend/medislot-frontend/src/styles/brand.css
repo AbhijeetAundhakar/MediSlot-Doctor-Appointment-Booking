@@ -18,7 +18,7 @@
 .brand-slot-yours { fill: #0d8a80; }
 
 /* Buttons */
-.btn-ink, .btn-quiet {
+.btn-ink, .btn-quiet, .btn-line {
   --bs-btn-padding-x: 1.125rem; --bs-btn-padding-y: 0.5625rem; --bs-btn-border-radius: 0.5rem;
   --bs-btn-font-weight: 550; letter-spacing: -0.006em; white-space: nowrap;
 }
@@ -32,15 +32,26 @@
   --bs-btn-hover-color: var(--ms-ink); --bs-btn-hover-bg: rgb(12 35 64 / 7%); --bs-btn-hover-border-color: transparent;
   --bs-btn-active-color: var(--ms-ink); --bs-btn-active-bg: rgb(12 35 64 / 12%); --bs-btn-active-border-color: transparent;
 }
+.btn-line {
+  --bs-btn-color: var(--ms-ink); --bs-btn-bg: #fff; --bs-btn-border-color: #a9b6c3;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--ms-ink); --bs-btn-hover-border-color: var(--ms-ink);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--ms-ink-deep); --bs-btn-active-border-color: var(--ms-ink-deep);
+}
 .btn-ink.btn-lg, .btn-quiet.btn-lg {
   --bs-btn-padding-x: 1.5rem; --bs-btn-padding-y: 0.875rem; --bs-btn-font-size: 1rem; --bs-btn-border-radius: 0.625rem;
 }
-.btn-ink:focus-visible, .btn-quiet:focus-visible, .brand:focus-visible, .section-link:focus-visible {
+.btn-ink:focus-visible, .btn-quiet:focus-visible, .btn-line:focus-visible, .brand:focus-visible, .section-link:focus-visible {
   outline: 3px solid var(--ms-teal); outline-offset: 3px; box-shadow: none;
 }
 .btn-advance { display: inline-flex; align-items: center; gap: 0.75rem; }
 .btn-advance svg { transition: transform 0.2s ease; }
 .btn-advance:hover svg { transform: translateX(4px); }
+
+/* Confirmation dialog */
+.confirm-modal { padding: 0.5rem; border: 0; border-radius: 16px; box-shadow: 0 24px 64px rgb(12 35 64 / 24%); }
+.confirm-modal .modal-header, .confirm-modal .modal-footer { border: 0; }
+.confirm-modal .modal-title { color: var(--ms-ink); font-size: 1.25rem; }
+.confirm-modal .modal-body { padding-block: 0 0.5rem; color: var(--ms-ink-muted); line-height: 1.6; }
 
 /* Public header and footer */
 .public-header {

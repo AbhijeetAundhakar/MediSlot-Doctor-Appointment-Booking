@@ -29,6 +29,16 @@ export function formatDate(isoDate) {
   });
 }
 
+export function formatLongDate(isoDate) {
+  return toLocalDate(isoDate).toLocaleDateString('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  });
+}
+
+export function formatMonth(isoDate) {
+  return toLocalDate(isoDate).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}
+
 export function toLocalDate(isoDate) {
   const [year, month, day] = isoDate.split('-').map(Number);
   return new Date(year, month - 1, day);
