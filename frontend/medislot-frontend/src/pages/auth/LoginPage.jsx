@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-bootstrap';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail } from 'lucide-react';
-import AuthCard from '../../components/common/AuthCard';
+import AuthSplit from '../../components/auth/AuthSplit';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import FormField from '../../components/common/FormField';
 import PasswordField from '../../components/common/PasswordField';
@@ -42,7 +42,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthCard title="Welcome back" subtitle="Log in to your MediSlot account.">
+    <AuthSplit title="Welcome back" subtitle="Log in to see your appointments and requests.">
       {params.get('expired') === '1' && (
         <Alert variant="info">Your session expired. Please log in again.</Alert>
       )}
@@ -50,12 +50,12 @@ export default function LoginPage() {
       <form onSubmit={onSubmit}>
         <FormField label="Email" type="email" icon={Mail} value={form.email} onChange={onChange('email')} autoComplete="username" />
         <PasswordField label="Password" value={form.password} onChange={onChange('password')} autoComplete="current-password" />
-        <SubmitButton submitting={submitting} size="lg" className="w-100 mt-2">Login</SubmitButton>
+        <SubmitButton submitting={submitting} variant="ink" size="lg" className="w-100 mt-2">Login</SubmitButton>
       </form>
-      <p className="text-center mt-4 mb-2">
+      <p className="auth-switch">
         New patient? <Link to="/register">Sign Up</Link>
       </p>
-      <p className="small text-secondary text-center mb-0">{HERO.note}</p>
-    </AuthCard>
+      <p className="auth-note">{HERO.note}</p>
+    </AuthSplit>
   );
 }
