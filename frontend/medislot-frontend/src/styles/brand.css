@@ -1,0 +1,58 @@
+/* Brand foundation: navy ink, cool neutrals, and teal kept for "your slot" and confirmed states.
+   Used by the public pages first. Other pages move to it as they are redesigned. */
+:root {
+  --ms-ink: #0c2340;
+  --ms-ink-deep: #081a30;
+  --ms-ink-muted: #51637a;
+  --ms-mist: #eef2f4;
+  --ms-line: #d6dee4;
+  --ms-teal: #0d7f77;
+  --ms-teal-soft: #e0f1ef;
+}
+
+.brand {
+  display: inline-flex; align-items: center; gap: 0.625rem;
+  color: var(--ms-ink); font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.025em; text-decoration: none;
+}
+.brand-slot { fill: var(--ms-ink); }
+.brand-slot-yours { fill: #0d8a80; }
+
+/* Buttons */
+.btn-ink, .btn-quiet {
+  --bs-btn-padding-x: 1.125rem; --bs-btn-padding-y: 0.5625rem; --bs-btn-border-radius: 0.5rem;
+  --bs-btn-font-weight: 550; letter-spacing: -0.006em; white-space: nowrap;
+}
+.btn-ink {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--ms-ink); --bs-btn-border-color: var(--ms-ink);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #173a63; --bs-btn-hover-border-color: #173a63;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--ms-ink-deep); --bs-btn-active-border-color: var(--ms-ink-deep);
+}
+.btn-quiet {
+  --bs-btn-color: var(--ms-ink); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--ms-ink); --bs-btn-hover-bg: rgb(12 35 64 / 7%); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--ms-ink); --bs-btn-active-bg: rgb(12 35 64 / 12%); --bs-btn-active-border-color: transparent;
+}
+.btn-ink.btn-lg, .btn-quiet.btn-lg {
+  --bs-btn-padding-x: 1.5rem; --bs-btn-padding-y: 0.875rem; --bs-btn-font-size: 1rem; --bs-btn-border-radius: 0.625rem;
+}
+.btn-ink:focus-visible, .btn-quiet:focus-visible, .brand:focus-visible, .section-link:focus-visible {
+  outline: 3px solid var(--ms-teal); outline-offset: 3px; box-shadow: none;
+}
+.btn-advance { display: inline-flex; align-items: center; gap: 0.75rem; }
+.btn-advance svg { transition: transform 0.2s ease; }
+.btn-advance:hover svg { transform: translateX(4px); }
+
+/* Public header and footer */
+.public-header {
+  position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; min-height: 72px;
+  background: #fff; border-bottom: 1px solid var(--ms-line);
+}
+.section-link { color: var(--ms-ink-muted); font-weight: 500; text-decoration: none; }
+.section-link:hover { color: var(--ms-ink); }
+.public-footer { padding: 2rem 0; background: #fff; border-top: 1px solid var(--ms-line); color: var(--ms-ink-muted); font-size: 0.875rem; }
+
+@media (max-width: 575.98px) {
+  .public-header { min-height: 64px; }
+  .public-header .btn { --bs-btn-padding-x: 0.75rem; }
+  .public-header .container { --bs-gutter-x: 1.5rem; gap: 0.5rem !important; }
+}

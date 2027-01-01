@@ -1,14 +1,16 @@
+import BookingRules from '../../components/landing/BookingRules';
+import BookingSteps from '../../components/landing/BookingSteps';
 import HeroSection from '../../components/landing/HeroSection';
-import InfoSection from '../../components/landing/InfoSection';
-import { STEPS, ROLES_INFO, FEATURES } from '../../config/landingContent';
+import RoleViews from '../../components/landing/RoleViews';
+import '../../styles/landing.css';
 
 export default function LandingPage() {
   return (
     <>
       <HeroSection />
-      <InfoSection title="How it works" items={STEPS} cols={3} />
-      <InfoSection title="Who uses MediSlot" items={ROLES_INFO} cols={3} variant="body-tertiary" />
-      <InfoSection title="Why MediSlot" items={FEATURES} cols={4} />
+      <BookingSteps />
+      <RoleViews />
+      <BookingRules />
     </>
   );
 }
