@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Button, Card } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Plus, Stethoscope } from 'lucide-react';
@@ -61,34 +61,30 @@ export default function DoctorsList() {
         title="Doctors"
         subtitle="Everyone who can receive appointments, and their weekly timings."
         actions={(
-          <Button as={Link} to="/admin/doctors/new">
+          <Button as={Link} to="/admin/doctors/new" variant="ink">
             <Plus size={18} className="me-1" aria-hidden="true" /> Add doctor
           </Button>
         )}
       />
 
-      <Card className="overflow-hidden">
-        <Card.Header className="py-3">
-          <SearchForm label="Search doctors" placeholder="Search name or email" onSearch={onSearch} />
-        </Card.Header>
+      <SearchForm label="Search doctors" placeholder="Search name or email" onSearch={onSearch} />
 
-        <AsyncContent
-          request={doctors}
-          isEmpty={list.length === 0}
-          empty={(
+      <AsyncContent
+        request={doctors}
+        isEmpty={list.length === 0}
+        empty={(
+          <div className="panel">
             <EmptyState
               icon={Stethoscope}
               title={query ? 'No matching doctors' : 'No doctors yet'}
               message={query ? 'No doctors match this search.' : 'Add the first doctor to start taking bookings.'}
             />
-          )}
-        >
-          <Card.Body className="bg-body-tertiary">
-            <DoctorCardGrid doctors={list} onToggleActive={setToggling} />
-          </Card.Body>
-          {doctors.data && <ListFooter data={doctors.data} noun="doctor" onPageChange={setPage} />}
-        </AsyncContent>
-      </Card>
+          </div>
+        )}
+      >
+        <DoctorCardGrid doctors={list} onToggleActive={setToggling} />
+        {doctors.data && <ListFooter data={doctors.data} noun="doctor" onPageChange={setPage} />}
+      </AsyncContent>
 
       {toggling && (
         <ConfirmModal
@@ -96,7 +92,7 @@ export default function DoctorsList() {
           title={toggling.active ? 'Deactivate doctor' : 'Activate doctor'}
           message={toggleMessage(toggling)}
           confirmLabel={toggling.active ? 'Deactivate' : 'Activate'}
-          confirmVariant={toggling.active ? 'danger' : 'primary'}
+          confirmVariant={toggling.active ? 'danger' : 'ink'}
           busy={saving}
           onConfirm={onToggleActive}
           onCancel={() => setToggling(null)}

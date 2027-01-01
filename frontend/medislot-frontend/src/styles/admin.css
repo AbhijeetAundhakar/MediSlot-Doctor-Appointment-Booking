@@ -1,0 +1,77 @@
+/* Admin pages only. Shared pieces are in portal.css. */
+.list-head { background: #f4f7f8; color: var(--ms-ink-muted); font-size: 0.8125rem; font-weight: 600; }
+.list-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 68px; padding: 0.75rem 1.5rem; color: var(--ms-ink-muted); }
+.panel .list-footer { border-top: 1px solid var(--ms-line); }
+.doctor-grid + .list-footer { margin-top: 0.5rem; padding-inline: 0; }
+
+/* Search and filters */
+.search-form { display: flex; gap: 0.5rem; max-width: 30rem; margin-bottom: 1.5rem; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.5rem; }
+.filter-bar .chip-filter { margin-bottom: 0; }
+.filter-fields { display: flex; flex: 0 1 30rem; gap: 0.5rem; }
+.filter-fields :is(.form-select, .form-control) { flex: 1 1 0; min-width: 0; }
+
+/* Appointments with both sides */
+.overview-row { display: grid; grid-template-columns: 68px 5.5rem minmax(0, 11rem) minmax(0, 12rem) minmax(0, 1fr) 6.5rem; gap: 0.25rem 1.25rem; align-items: center; padding: 1rem 1.5rem; }
+.overview-row + .overview-row { border-top: 1px solid var(--ms-line); }
+.overview-row.list-head { padding-block: 0.75rem; border-bottom: 1px solid var(--ms-line); }
+.overview-row .appointment-who strong { overflow-wrap: anywhere; }
+.overview-time { color: var(--ms-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.overview-time span { display: block; color: var(--ms-ink-muted); font-size: 0.875rem; font-weight: 400; }
+
+/* Doctor cards */
+.doctor-card .doctor-card-status { display: flex; align-items: center; justify-content: space-between; min-height: 53px; padding-bottom: 0; }
+.doctor-card-status .btn { margin-right: -1.125rem; }
+.doctor-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.doctor-card.is-inactive .avatar { background: #e6ecf0; color: var(--ms-ink-muted); }
+
+/* Patients */
+.people-table { width: 100%; }
+.people-table :is(th, td) { padding: 0.875rem 1.5rem; }
+.people-table th { padding-block: 0.75rem; }
+.people-table tbody tr { border-top: 1px solid var(--ms-line); }
+.people-table td { color: var(--ms-ink); font-variant-numeric: tabular-nums; }
+.people-name { display: flex; align-items: center; gap: 1rem; overflow-wrap: anywhere; }
+.people-name .avatar { border-radius: 10px !important; }
+
+/* Long form */
+.form-section { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1.5rem 3rem; padding: 2rem; }
+.form-section + .form-section { border-top: 1px solid var(--ms-line); }
+.form-section h2 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.022em; }
+.form-section p { margin: 0; color: var(--ms-ink-muted); }
+.form-section-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; align-items: start; }
+.form-section-fields .mb-3 { min-width: 0; margin: 0 !important; }
+
+@media (max-width: 1199.98px) {
+  .overview-row { grid-template-columns: 68px minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .overview-row.list-head { display: none; }
+  .overview-row .date-tile { grid-row: 1 / 4; }
+  .overview-time { grid-column: 2; }
+  .overview-time span { display: inline; }
+  .overview-row .appointment-who { grid-row: 2; }
+  .overview-row .appointment-why { grid-column: 2 / -1; grid-row: 3; }
+  .overview-status { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 991.98px) {
+  .form-section { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+  .filter-bar .chip-filter { max-width: calc(100% + 2rem); }
+  .filter-fields { flex: 1 1 100%; flex-wrap: wrap; }
+  .filter-fields .form-select { flex-basis: 100%; }
+  .people-table, .people-table tbody { display: block; }
+  .people-table thead { display: none; }
+  .people-table tbody tr { display: block; padding: 1rem 1.25rem; }
+  .people-table tbody tr:first-child { border-top: 0; }
+  .people-table td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; }
+  .people-table td:first-child { padding-bottom: 0.625rem; }
+  .people-table td[data-label]::before { content: attr(data-label); color: var(--ms-ink-muted); }
+}
+@media (max-width: 575.98px) {
+  .overview-row { grid-template-columns: 68px minmax(0, 1fr); gap: 0.5rem 1rem; padding-inline: 1.25rem; }
+  .overview-row > :not(.date-tile) { grid-column: 2; grid-row: auto; }
+  .overview-row .date-tile { grid-row: 1 / 6; }
+  .form-section { padding: 1.25rem; }
+  .form-section-fields { grid-template-columns: 1fr; }
+  .list-footer { padding-inline: 1.25rem; }
+}

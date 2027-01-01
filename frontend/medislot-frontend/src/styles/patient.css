@@ -11,17 +11,6 @@
 .next-visit + .appointment-list { border-top: 1px solid var(--ms-line); }
 .next-visit + .appointment-list .appointment-row { grid-template-columns: 68px minmax(0, 15rem) minmax(0, 1fr) 7rem; }
 
-/* Doctors */
-.doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, 31%)), 1fr)); gap: 1rem; }
-.doctor-card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--ms-line); border-radius: 16px; background: #fff; transition: border-color 0.15s ease; }
-.doctor-card:hover { border-color: #8b9aab; }
-.doctor-card-head { display: flex; align-items: center; gap: 1rem; }
-.doctor-card .avatar { border-radius: 12px !important; background: var(--ms-ink); color: #fff; }
-.doctor-card h3 { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.018em; overflow-wrap: anywhere; }
-.doctor-card p { margin: 0.125rem 0 0; color: var(--ms-teal); font-weight: 550; }
-.doctor-card ul { flex: 1; margin: 1.25rem 0 1.5rem; padding: 0; color: var(--ms-ink-muted); list-style: none; }
-.doctor-card li { padding-block: 0.5rem; border-top: 1px solid var(--ms-line); overflow-wrap: anywhere; }
-
 /* Booking */
 .booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
 .booking-steps-panel > section { padding: 1.75rem; }

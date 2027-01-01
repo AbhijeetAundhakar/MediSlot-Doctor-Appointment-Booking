@@ -29,11 +29,14 @@
   .timings-layout { grid-template-columns: 1fr; }
   .timings-form { position: static; }
 }
+@media (max-width: 991.98px) {
+  .timing-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .timing-track, .timing-scale { display: none; }
+}
 @media (max-width: 767.98px) {
   .week-day { grid-template-columns: 1fr; padding-inline: 1.25rem 0.5rem; }
   .week-day > ul { grid-column: 1; }
   .week-day h2 { padding-bottom: 0.125rem; }
   .week-day > p { padding: 0 0 0.75rem; }
-  .timing-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding-left: 0; }
-  .timing-track, .timing-scale { display: none; }
+  .timing-row { padding-left: 0; }
 }

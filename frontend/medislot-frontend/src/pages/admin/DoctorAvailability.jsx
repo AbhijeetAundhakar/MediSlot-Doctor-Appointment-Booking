@@ -17,8 +17,8 @@ export default function DoctorAvailability() {
         title="Doctor availability"
         subtitle={state?.doctorName ? `Weekly timings for ${state.doctorName}` : 'Weekly timings patients can book'}
         actions={(
-          <Button as={Link} to="/admin/doctors" variant="outline-secondary">
-            <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
+          <Button as={Link} to="/admin/doctors" variant="line">
+            <ArrowLeft size={16} className="me-2" aria-hidden="true" /> Back to doctors
           </Button>
         )}
       />

@@ -1,12 +1,11 @@
-import { Table } from 'react-bootstrap';
 import { formatDate, statusLabel } from '../../utils/formatters';
 import Avatar from '../common/Avatar';
 
 export default function PatientsTable({ patients }) {
   return (
-    <Table responsive hover className="mb-0 text-nowrap">
+    <table className="people-table">
       <thead>
-        <tr>
+        <tr className="list-head">
           <th>Patient</th>
           <th>Phone</th>
           <th>Date of birth</th>
@@ -17,20 +16,20 @@ export default function PatientsTable({ patients }) {
         {patients.map((patient) => (
           <tr key={patient.id}>
             <td>
-              <div className="d-flex align-items-center gap-3">
+              <div className="people-name">
                 <Avatar name={patient.fullName} />
-                <div>
-                  <div className="fw-semibold">{patient.fullName}</div>
-                  <div className="small text-secondary">{patient.email}</div>
+                <div className="appointment-who">
+                  <strong>{patient.fullName}</strong>
+                  <span>{patient.email}</span>
                 </div>
               </div>
             </td>
-            <td>{patient.phone || '—'}</td>
-            <td>{formatDate(patient.dateOfBirth) || '—'}</td>
-            <td>{patient.gender ? statusLabel(patient.gender) : '—'}</td>
+            <td data-label="Phone">{patient.phone || '—'}</td>
+            <td data-label="Date of birth">{formatDate(patient.dateOfBirth) || '—'}</td>
+            <td data-label="Gender">{patient.gender ? statusLabel(patient.gender) : '—'}</td>
           </tr>
         ))}
       </tbody>
-    </Table>
+    </table>
   );
 }

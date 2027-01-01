@@ -23,8 +23,8 @@ export default function DoctorForm() {
         title={id ? 'Edit doctor' : 'Add doctor'}
         subtitle={id ? "Changes the doctor's profile and login email." : "Creates the doctor's profile and their login."}
         actions={(
-          <Button as={Link} to="/admin/doctors" variant="outline-secondary">
-            <ArrowLeft size={16} className="me-1" aria-hidden="true" /> Back to doctors
+          <Button as={Link} to="/admin/doctors" variant="line">
+            <ArrowLeft size={16} className="me-2" aria-hidden="true" /> Back to doctors
           </Button>
         )}
       />

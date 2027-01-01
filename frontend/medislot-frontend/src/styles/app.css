@@ -19,14 +19,9 @@
   --bs-primary-text-emphasis: #17479c;
   --bs-link-color-rgb: 29, 95, 209;
   --bs-link-hover-color-rgb: 23, 71, 156;
+  --ms-accent: #1d5fd1; --ms-accent-dark: #143f8c; --ms-accent-soft: #e8f0fd;
   --ms-shadow: 0 1px 2px rgb(15 31 61 / 4%), 0 4px 16px rgb(15 31 61 / 5%);
-  --ms-shadow-hover: 0 10px 28px rgb(15 31 61 / 12%);
 }
-
-/* One accent per role, set by data-role on the dashboard layout. */
-:root, [data-role='PATIENT'] { --ms-accent: #1d5fd1; --ms-accent-dark: #143f8c; --ms-accent-soft: #e8f0fd; }
-[data-role='DOCTOR'] { --ms-accent: #0f766e; --ms-accent-dark: #134e4a; --ms-accent-soft: #e0f5f2; }
-[data-role='ADMIN'] { --ms-accent: #4f46e5; --ms-accent-dark: #312e81; --ms-accent-soft: #ecebfd; }
 
 body { background-color: var(--bs-tertiary-bg); }
 h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 650; letter-spacing: -0.015em; }
@@ -50,33 +45,16 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 650; letter-spacing: -0.
   --bs-card-spacer-x: 1.25rem; --bs-card-spacer-y: 1.25rem;
   box-shadow: var(--ms-shadow);
 }
-.table { --bs-table-hover-bg: #f7f9fd; }
-.table > :not(caption) > * > * { padding: 0.875rem 1.25rem; vertical-align: middle; }
-.table > thead th {
-  background: #f8fafd; color: var(--bs-secondary-color);
-  font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
-}
-.table > tbody > tr:last-child > * { border-bottom: 0; }
 .pagination { --bs-pagination-active-bg: #1d5fd1; --bs-pagination-active-border-color: #1d5fd1; }
 .form-label { font-weight: 500; }
 .input-group-text { background: #f8fafd; color: var(--bs-secondary-color); }
 
 /* Shared pieces */
 .min-w-0 { min-width: 0; }
-.text-accent { color: var(--ms-accent); }
 .accent-chip { background: var(--ms-accent-soft); color: var(--ms-accent-dark); }
 .avatar { flex-shrink: 0; width: 40px; height: 40px; font-size: 0.875rem; }
 .avatar-lg { width: 60px; height: 60px; font-size: 1.125rem; }
-.icon-tile { flex-shrink: 0; width: 46px; height: 46px; border-radius: 0.75rem; }
-.card-hover { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.card-hover:hover { transform: translateY(-3px); box-shadow: var(--ms-shadow-hover); }
-.card-hover .badge { white-space: normal; text-align: left; }
-.accent-gradient { background: linear-gradient(120deg, var(--ms-accent-dark), var(--ms-accent)); }
 .photo { width: 100%; height: 100%; object-fit: cover; }
-.banner-photo { position: absolute; inset: 0 0 0 auto; width: 260px; object-position: center 20%; }
 .photo-caption { background: linear-gradient(transparent, rgb(10 25 55 / 85%)); }
-
-/* Tables */
-.cell-text { min-width: 14rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

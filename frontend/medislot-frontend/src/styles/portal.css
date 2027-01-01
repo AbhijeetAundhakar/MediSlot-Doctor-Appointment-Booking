@@ -1,6 +1,6 @@
-/* Shared by the redesigned dashboard pages (patient and doctor).
+/* Shared by every dashboard page: patient, doctor and admin.
    The first block themes the shared components: PageHeader, StatusBadge, FormField, Pagination, Loader. */
-:is([data-role='PATIENT'], [data-role='DOCTOR']) {
+[data-role] {
   background: #f4f7f8;
   --ms-accent: var(--ms-teal); --ms-accent-dark: var(--ms-ink); --ms-accent-soft: #e6ecf0;
   --bs-heading-color: var(--ms-ink); --bs-secondary-color: var(--ms-ink-muted);
@@ -17,6 +17,10 @@
   :is(.form-control, .form-select) { border-radius: 10px; }
   :is(.form-control, .form-select):not(.is-invalid) { border-color: #a9b6c3; }
   :is(.form-control, .form-select):not(.is-invalid):focus { border-color: var(--ms-ink); box-shadow: 0 0 0 4px rgb(13 127 119 / 22%); }
+  .input-group-text { border-color: #a9b6c3; border-radius: 10px; background: #fff; color: var(--ms-ink-muted); }
+  .input-group > .btn { border-color: #a9b6c3 !important; border-radius: 10px; background: #fff; color: var(--ms-ink-muted); }
+  .input-group > :not(:first-child, .invalid-feedback) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .input-group > .input-group-text, .input-group > .form-control:has(+ .btn) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .pagination {
     --bs-pagination-color: var(--ms-ink); --bs-pagination-hover-color: var(--ms-ink); --bs-pagination-focus-color: var(--ms-ink);
     --bs-pagination-border-width: 0; --bs-pagination-active-bg: var(--ms-ink); --bs-pagination-bg: transparent; --bs-pagination-disabled-bg: transparent; gap: 4px;
@@ -65,7 +69,29 @@
 .chip[aria-pressed='true'] { border-color: var(--ms-ink); background: var(--ms-ink); color: #fff; }
 .chip:focus-visible, .choice:focus-visible, .section-heading a:focus-visible { outline: 3px solid var(--ms-teal); outline-offset: 2px; }
 
+/* Counts */
+.count-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--ms-line); }
+.count-strip-4 { grid-template-columns: repeat(4, 1fr); }
+.count-strip a { display: flex; flex-direction: column; background: #fff; padding: 1.5rem 1.75rem; color: var(--ms-ink-muted); text-decoration: none; transition: background-color 0.15s ease; }
+.count-strip a:hover { background: #f4f7f8; }
+.count-strip a:focus-visible { outline: 3px solid var(--ms-teal); outline-offset: -3px; }
+.count-strip strong { color: var(--ms-ink); font-size: 3.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.count-strip .is-zero strong { color: #8b9aab; }
+.count-strip .count-label { margin-top: 0.875rem; color: var(--ms-ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.014em; }
+
+/* Doctor cards */
+.doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, 31%)), 1fr)); gap: 1rem; }
+.doctor-card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--ms-line); border-radius: 16px; background: #fff; transition: border-color 0.15s ease; }
+.doctor-card:hover { border-color: #8b9aab; }
+.doctor-card-head { display: flex; align-items: center; gap: 1rem; }
+.doctor-card .avatar { border-radius: 12px !important; background: var(--ms-ink); color: #fff; }
+.doctor-card h3 { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.018em; overflow-wrap: anywhere; }
+.doctor-card p { margin: 0.125rem 0 0; color: var(--ms-teal); font-weight: 550; }
+.doctor-card ul { flex: 1; margin: 1.25rem 0 1.5rem; padding: 0; color: var(--ms-ink-muted); list-style: none; }
+.doctor-card li { padding-block: 0.5rem; border-top: 1px solid var(--ms-line); overflow-wrap: anywhere; }
+
 @media (max-width: 1099.98px) {
+  .count-strip-4 { grid-template-columns: 1fr 1fr; }
   .appointment-row { grid-template-columns: 68px minmax(0, 1fr) auto; }
   .appointment-why { grid-column: 2 / -1; grid-row: 2; }
   .appointment-status { grid-column: 3; grid-row: 1; }
@@ -73,6 +99,12 @@
   .appointment-action > .btn-quiet { margin-left: -1.125rem; }
 }
 @media (max-width: 767.98px) {
+  .count-strip, .count-strip-4 { grid-template-columns: 1fr; }
+  .count-strip a { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; column-gap: 0.75rem; padding: 1rem 1.25rem; }
+  .count-strip strong { grid-row: 1 / 3; font-size: 2.25rem; }
+  .count-strip .count-label { margin: 0; }
+  .count-strip .count-label:last-child { grid-row: 1 / 3; }
+  .count-strip a > span:last-child { grid-column: 2; }
   .page-section { margin-bottom: 2.25rem; }
   .appointment-row { gap: 0.5rem 1rem; padding: 1rem 1.25rem; }
   .appointment-group h2 { padding-inline: 1.25rem; }

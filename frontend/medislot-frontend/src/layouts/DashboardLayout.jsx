@@ -9,6 +9,7 @@ import '../styles/shell.css';
 import '../styles/portal.css';
 import '../styles/patient.css';
 import '../styles/doctor.css';
+import '../styles/admin.css';
 import '../styles/timings.css';
 
 export default function DashboardLayout() {

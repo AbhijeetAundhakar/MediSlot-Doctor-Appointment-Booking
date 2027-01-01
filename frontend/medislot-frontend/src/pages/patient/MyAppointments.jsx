@@ -11,18 +11,14 @@ import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/common/PageHeader';
 import Pagination from '../../components/common/Pagination';
 import AppointmentRow from '../../components/common/AppointmentRow';
-import { STATUS_VARIANT } from '../../constants/appointmentStatus';
+import { STATUS_OPTIONS } from '../../constants/appointmentStatus';
 import { useFetch } from '../../hooks/useFetch';
 import { canCancel } from '../../utils/appointmentRules';
 import { getErrorMessage } from '../../utils/errorMessage';
-import { formatDate, formatMonth, formatTime, statusLabel } from '../../utils/formatters';
+import { formatDate, formatMonth, formatTime } from '../../utils/formatters';
 import { groupBy } from '../../utils/groupBy';
 
 const PAGE_SIZE = 10;
-const STATUS_OPTIONS = [
-  { value: '', label: 'All' },
-  ...Object.keys(STATUS_VARIANT).map((status) => ({ value: status, label: statusLabel(status) })),
-];
 
 const monthOf = (appointment) => formatMonth(appointment.appointmentDate);
 

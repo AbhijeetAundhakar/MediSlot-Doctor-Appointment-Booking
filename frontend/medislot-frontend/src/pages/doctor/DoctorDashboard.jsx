@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { doctorApi } from '../../api/doctor/doctorApi';
+import CountStrip from '../../components/common/CountStrip';
 import ErrorAlert from '../../components/common/ErrorAlert';
 import PageHeader from '../../components/common/PageHeader';
 import SectionHeading from '../../components/common/SectionHeading';
@@ -22,6 +22,7 @@ export default function DoctorDashboard() {
   const { user } = useAuth();
   const dashboard = useFetch(doctorApi.getDashboard);
   const today = useFetch(doctorApi.listToday);
+  const counts = COUNTS.map((item) => ({ ...item, count: dashboard.data?.[item.countKey] }));
 
   return (
     <>
@@ -31,15 +32,7 @@ export default function DoctorDashboard() {
       />
 
       {dashboard.error && <ErrorAlert message={dashboard.error} onRetry={dashboard.reload} />}
-      <nav className="panel count-strip page-section" aria-label="Your lists">
-        {COUNTS.map(({ path, label, text, countKey }) => (
-          <Link key={path} to={path} className={dashboard.data?.[countKey] ? '' : 'is-zero'}>
-            <strong>{dashboard.data?.[countKey] ?? '–'}</strong>
-            <span className="count-label">{label}</span>
-            <span>{text}</span>
-          </Link>
-        ))}
-      </nav>
+      <CountStrip label="Your lists" items={counts} />
 
       <section className="page-section">
         <SectionHeading title="Today" />

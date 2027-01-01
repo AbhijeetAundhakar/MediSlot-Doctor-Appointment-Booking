@@ -1,3 +1,5 @@
+import { isPastSlot } from './dateRules';
+
 const CANCEL_CUTOFF_HOURS = 2;
 const HOUR_IN_MS = 60 * 60 * 1000;
 
@@ -10,4 +12,8 @@ function isBeforeCancelCutoff({ appointmentDate, startTime }) {
 export function canCancel(appointment) {
   if (appointment.status === 'PENDING') return true;
   return appointment.status === 'CONFIRMED' && isBeforeCancelCutoff(appointment);
+}
+
+export function isConfirmedAhead({ status, appointmentDate, startTime }) {
+  return status === 'CONFIRMED' && !isPastSlot(appointmentDate, startTime);
 }

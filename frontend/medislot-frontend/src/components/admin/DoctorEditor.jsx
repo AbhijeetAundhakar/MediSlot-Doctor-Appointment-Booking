@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { Mail, Phone, User } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
 import ErrorAlert from '../common/ErrorAlert';
 import FormField from '../common/FormField';
 import PasswordField from '../common/PasswordField';
-import SectionCard from '../common/SectionCard';
 import SubmitButton from '../common/SubmitButton';
+import FormSection from './FormSection';
 import { getErrorMessage, showServerErrors } from '../../utils/errorMessage';
 import { isEmail, isPhone, isStrongPassword, PASSWORD_HINT } from '../../utils/validators';
 
@@ -114,54 +112,50 @@ export default function DoctorEditor({ doctor, specializations }) {
     <>
       {formError && <ErrorAlert message={formError} />}
       <form onSubmit={onSubmit}>
-        <Row className="g-4">
-          <Col lg={6}>
-            <SectionCard title="Account" subtitle="Used by the doctor to log in" className="h-100">
-              <FormField label="Full name" icon={User} value={form.fullName} onChange={onChange('fullName')} error={fieldErrors.fullName} />
-              <FormField label="Email" type="email" icon={Mail} value={form.email} onChange={onChange('email')} error={fieldErrors.email} />
-              {isNew && (
-                <PasswordField
-                  label="Temporary password"
-                  hint={PASSWORD_HINT}
-                  value={form.tempPassword}
-                  onChange={onChange('tempPassword')}
-                  error={fieldErrors.tempPassword}
-                  autoComplete="new-password"
-                />
-              )}
-              <FormField label="Phone" optional icon={Phone} value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} />
-            </SectionCard>
-          </Col>
-          <Col lg={6}>
-            <SectionCard title="Professional details" subtitle="Shown to patients when they choose a doctor" className="h-100">
-              <FormField
-                label="Specialization"
-                as="select"
-                value={form.specializationId}
-                onChange={onChange('specializationId')}
-                error={fieldErrors.specializationId}
-              >
-                <option value="">Select specialization</option>
-                {specializations.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
-                ))}
-              </FormField>
-              <FormField label="Qualification" optional value={form.qualification} onChange={onChange('qualification')} error={fieldErrors.qualification} />
-              <FormField
-                label="Experience in years"
-                optional
-                type="number"
-                min="0"
-                max="70"
-                value={form.experienceYears}
-                onChange={onChange('experienceYears')}
-                error={fieldErrors.experienceYears}
+        <div className="panel">
+          <FormSection title="Account" text="Used by the doctor to log in">
+            <FormField label="Full name" value={form.fullName} onChange={onChange('fullName')} error={fieldErrors.fullName} />
+            <FormField label="Email" type="email" value={form.email} onChange={onChange('email')} error={fieldErrors.email} />
+            {isNew && (
+              <PasswordField
+                label="Temporary password"
+                hint={PASSWORD_HINT}
+                value={form.tempPassword}
+                onChange={onChange('tempPassword')}
+                error={fieldErrors.tempPassword}
+                autoComplete="new-password"
               />
-            </SectionCard>
-          </Col>
-        </Row>
-        <div className="d-flex justify-content-end mt-4">
-          <SubmitButton submitting={submitting} size="lg">{isNew ? 'Create doctor' : 'Save changes'}</SubmitButton>
+            )}
+            <FormField label="Phone" optional value={form.phone} onChange={onChange('phone')} error={fieldErrors.phone} />
+          </FormSection>
+          <FormSection title="Professional details" text="Shown to patients when they choose a doctor">
+            <FormField
+              label="Specialization"
+              as="select"
+              value={form.specializationId}
+              onChange={onChange('specializationId')}
+              error={fieldErrors.specializationId}
+            >
+              <option value="">Select specialization</option>
+              {specializations.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </FormField>
+            <FormField label="Qualification" optional value={form.qualification} onChange={onChange('qualification')} error={fieldErrors.qualification} />
+            <FormField
+              label="Experience in years"
+              optional
+              type="number"
+              min="0"
+              max="70"
+              value={form.experienceYears}
+              onChange={onChange('experienceYears')}
+              error={fieldErrors.experienceYears}
+            />
+          </FormSection>
+          <div className="panel-footer">
+            <SubmitButton variant="ink" size="lg" submitting={submitting}>{isNew ? 'Create doctor' : 'Save changes'}</SubmitButton>
+          </div>
         </div>
       </form>
     </>

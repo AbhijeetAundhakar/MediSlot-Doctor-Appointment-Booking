@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, Form, InputGroup } from 'react-bootstrap';
-import { Search } from 'lucide-react';
+import { Button, Form } from 'react-bootstrap';
 
 export default function SearchForm({ label, placeholder, onSearch }) {
   const [text, setText] = useState('');
@@ -11,17 +10,14 @@ export default function SearchForm({ label, placeholder, onSearch }) {
   };
 
   return (
-    <Form className="col-md-6 col-xl-4" onSubmit={onSubmit}>
-      <InputGroup>
-        <InputGroup.Text><Search size={18} aria-hidden="true" /></InputGroup.Text>
-        <Form.Control
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder}
-          aria-label={label}
-        />
-        <Button type="submit" variant="outline-primary">Search</Button>
-      </InputGroup>
+    <Form className="search-form" role="search" onSubmit={onSubmit}>
+      <Form.Control
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+      />
+      <Button type="submit" variant="ink">Search</Button>
     </Form>
   );
 }

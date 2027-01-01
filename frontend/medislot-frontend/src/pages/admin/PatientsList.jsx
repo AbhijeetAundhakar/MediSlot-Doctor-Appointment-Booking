@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { Card } from 'react-bootstrap';
 import { Users } from 'lucide-react';
 import { adminApi } from '../../api/admin/adminApi';
 import ListFooter from '../../components/admin/ListFooter';
@@ -32,11 +31,9 @@ export default function PatientsList() {
     <>
       <PageHeader title="Patients" subtitle="Everyone who signed up to book appointments." />
 
-      <Card className="overflow-hidden">
-        <Card.Header className="py-3">
-          <SearchForm label="Search patients" placeholder="Search name, email or phone" onSearch={onSearch} />
-        </Card.Header>
+      <SearchForm label="Search patients" placeholder="Search name, email or phone" onSearch={onSearch} />
 
+      <div className="panel">
         <AsyncContent
           request={patients}
           isEmpty={list.length === 0}
@@ -51,7 +48,7 @@ export default function PatientsList() {
           <PatientsTable patients={list} />
           {patients.data && <ListFooter data={patients.data} noun="patient" onPageChange={setPage} />}
         </AsyncContent>
-      </Card>
+      </div>
     </>
   );
 }

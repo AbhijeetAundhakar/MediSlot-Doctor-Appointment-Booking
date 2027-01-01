@@ -31,6 +31,7 @@
   --bs-btn-color: var(--ms-ink); --bs-btn-border-color: transparent;
   --bs-btn-hover-color: var(--ms-ink); --bs-btn-hover-bg: rgb(12 35 64 / 7%); --bs-btn-hover-border-color: transparent;
   --bs-btn-active-color: var(--ms-ink); --bs-btn-active-bg: rgb(12 35 64 / 12%); --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--ms-ink-muted); --bs-btn-disabled-border-color: transparent;
 }
 .btn-line {
   --bs-btn-color: var(--ms-ink); --bs-btn-bg: #fff; --bs-btn-border-color: #a9b6c3;

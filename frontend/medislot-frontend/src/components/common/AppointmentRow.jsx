@@ -1,4 +1,4 @@
-import { isPastSlot } from '../../utils/dateRules';
+import { isConfirmedAhead } from '../../utils/appointmentRules';
 import { formatTime } from '../../utils/formatters';
 import DateTile from './DateTile';
 import StatusBadge from './StatusBadge';
@@ -11,11 +11,10 @@ const PERSON_DETAIL = {
 // `person` is who the reader needs to see: 'doctor' for patients, 'patient' for doctors.
 export default function AppointmentRow({ appointment, action, person = 'doctor' }) {
   const { appointmentDate, startTime, endTime, reason, doctorRemark, status } = appointment;
-  const claimed = status === 'CONFIRMED' && !isPastSlot(appointmentDate, startTime);
 
   return (
     <li className="appointment-row">
-      <DateTile isoDate={appointmentDate} claimed={claimed} />
+      <DateTile isoDate={appointmentDate} claimed={isConfirmedAhead(appointment)} />
       <div className="appointment-who">
         <strong>{appointment[person].fullName}</strong>
         <span>{PERSON_DETAIL[person](appointment[person])}</span>
