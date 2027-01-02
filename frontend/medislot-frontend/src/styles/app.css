@@ -1,0 +1,59 @@
+/* MediSlot design tokens. Most of the look comes from overriding Bootstrap's own variables,
+   so pages keep using plain Bootstrap classes and components. */
+:root {
+  --bs-body-font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-font-size: 0.9375rem;
+  --bs-body-color: #1e293b;
+  --bs-tertiary-bg: #f4f7fb;
+  --bs-tertiary-bg-rgb: 244, 247, 251;
+  --bs-secondary-color: #5b6b82;
+  --bs-heading-color: #0f1f3d;
+  --bs-border-color: #e2e8f1;
+  --bs-border-radius: 0.625rem;
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 0.875rem;
+  --bs-primary: #1d5fd1;
+  --bs-primary-rgb: 29, 95, 209;
+  --bs-primary-bg-subtle: #e8f0fd;
+  --bs-primary-border-subtle: #bcd3f8;
+  --bs-primary-text-emphasis: #17479c;
+  --bs-link-color-rgb: 29, 95, 209;
+  --bs-link-hover-color-rgb: 23, 71, 156;
+  --ms-accent: #1d5fd1; --ms-accent-dark: #143f8c; --ms-accent-soft: #e8f0fd;
+  --ms-shadow: 0 1px 2px rgb(15 31 61 / 4%), 0 4px 16px rgb(15 31 61 / 5%);
+}
+
+body { background-color: var(--bs-tertiary-bg); }
+h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 650; letter-spacing: -0.015em; }
+
+/* Bootstrap component themes */
+.btn { --bs-btn-font-weight: 500; }
+.btn-primary {
+  --bs-btn-bg: #1d5fd1; --bs-btn-border-color: #1d5fd1;
+  --bs-btn-hover-bg: #174fb0; --bs-btn-hover-border-color: #174fb0;
+  --bs-btn-active-bg: #17479c; --bs-btn-active-border-color: #17479c;
+  --bs-btn-disabled-bg: #1d5fd1; --bs-btn-disabled-border-color: #1d5fd1;
+}
+.btn-outline-primary {
+  --bs-btn-color: #1d5fd1; --bs-btn-border-color: #bcd3f8;
+  --bs-btn-hover-color: #17479c; --bs-btn-hover-bg: #e8f0fd; --bs-btn-hover-border-color: #1d5fd1;
+  --bs-btn-active-bg: #1d5fd1; --bs-btn-active-border-color: #1d5fd1;
+}
+.card {
+  --bs-card-border-color: var(--bs-border-color); --bs-card-border-radius: 1rem;
+  --bs-card-inner-border-radius: 1rem; --bs-card-cap-bg: transparent;
+  --bs-card-spacer-x: 1.25rem; --bs-card-spacer-y: 1.25rem;
+  box-shadow: var(--ms-shadow);
+}
+.pagination { --bs-pagination-active-bg: #1d5fd1; --bs-pagination-active-border-color: #1d5fd1; }
+.form-label { font-weight: 500; }
+.input-group-text { background: #f8fafd; color: var(--bs-secondary-color); }
+
+/* Shared pieces */
+.min-w-0 { min-width: 0; }
+.accent-chip { background: var(--ms-accent-soft); color: var(--ms-accent-dark); }
+.avatar { flex-shrink: 0; width: 40px; height: 40px; font-size: 0.875rem; }
+.avatar-lg { width: 60px; height: 60px; font-size: 1.125rem; }
+.photo { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

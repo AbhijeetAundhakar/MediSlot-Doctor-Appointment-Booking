@@ -1,0 +1,42 @@
+/* Weekly timings, used by the doctor's My Availability and the admin's Doctor Availability page. */
+.timings-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.timings-form { position: sticky; top: 96px; padding: 1.5rem; }
+.timings-form h2 { margin: 0; color: var(--ms-ink); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.022em; }
+.timings-form h2 + p { margin: 0.125rem 0 1.25rem; color: var(--ms-ink-muted); }
+.timings-form .mb-3 { scroll-margin-top: 140px; }
+
+.week-schedule, .week-schedule ul { margin: 0; padding: 0; list-style: none; }
+.week-day { display: grid; grid-template-columns: 7rem minmax(0, 1fr); padding: 0.5rem 0.75rem 0.5rem 1.5rem; }
+.week-day + .week-day { border-top: 1px solid var(--ms-line); }
+.week-day > ul { grid-column: 2; }
+.week-day h2, .week-day > p { margin: 0; padding-block: 0.75rem; font-size: 1rem; line-height: 1.5; }
+.week-day h2 { padding-top: 0.25rem; color: var(--ms-ink); font-weight: 600; letter-spacing: -0.014em; }
+.week-day > p { padding-top: 0.25rem; padding-left: 0.75rem; color: var(--ms-ink-muted); }
+.timing-row { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.375rem 0 0.375rem 0.75rem; border-radius: 10px; }
+.timing-row.is-editing { background: var(--ms-mist); }
+.timing-hours { display: flex; flex-direction: column; color: var(--ms-ink-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.timing-hours strong { color: var(--ms-ink); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.timing-scale { padding: 0.75rem 0.75rem 0.75rem 8.5rem; border-bottom: 1px solid var(--ms-line); background: #f4f7f8; color: var(--ms-ink-muted); font-size: 0.8125rem; font-weight: 500; }
+.timing-scale .timing-row { padding-block: 0; }
+.timing-scale .timing-row > :nth-child(2) { display: flex; justify-content: space-between; white-space: nowrap; }
+.timing-scale .timing-row > :last-child { width: 8.0625rem; }
+.timing-track { position: relative; height: 12px; border-radius: 4px; background: #e6ecf0; }
+.timing-track span { position: absolute; inset-block: 0; border-radius: 4px; background: var(--ms-ink); }
+.timing-actions { display: flex; }
+.timing-actions .btn { --bs-btn-padding-x: 0.75rem; }
+
+@media (max-width: 1199.98px) {
+  .timings-layout { grid-template-columns: 1fr; }
+  .timings-form { position: static; }
+}
+@media (max-width: 991.98px) {
+  .timing-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .timing-track, .timing-scale { display: none; }
+}
+@media (max-width: 767.98px) {
+  .week-day { grid-template-columns: 1fr; padding-inline: 1.25rem 0.5rem; }
+  .week-day > ul { grid-column: 1; }
+  .week-day h2 { padding-bottom: 0.125rem; }
+  .week-day > p { padding: 0 0 0.75rem; }
+  .timing-row { padding-left: 0; }
+}

@@ -1,0 +1,32 @@
+/* Doctor pages only. Shared pieces are in portal.css. */
+/* Day schedule */
+.schedule-row { display: grid; grid-template-columns: 104px minmax(0, 15rem) minmax(0, 1fr) auto; gap: 0.5rem 1.5rem; align-items: center; padding: 0.75rem 1.5rem 0.75rem 0.75rem; }
+.schedule-row + .schedule-row { border-top: 1px solid var(--ms-line); }
+.schedule-time { display: flex; flex-direction: column; padding: 0.625rem 0.75rem; border-radius: 10px; color: var(--ms-ink-muted); font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.schedule-time strong { color: var(--ms-ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.014em; }
+.schedule-time.is-current, .schedule-time.is-current strong { background: var(--ms-teal); color: #fff; }
+.schedule-reason { margin: 0; overflow-wrap: anywhere; }
+.schedule-row.is-passed :is(strong, .schedule-reason) { color: var(--ms-ink-muted); }
+.schedule-row.is-passed strong { font-weight: 500; }
+
+/* Requests */
+.request-list .appointment-row { grid-template-columns: 68px minmax(0, 15rem) minmax(0, 1fr) 6rem auto; }
+.request-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-width: 13.5rem; color: var(--ms-ink-muted); }
+.btn-reject { --bs-btn-color: #a8341b; --bs-btn-hover-bg: #a8341b; --bs-btn-hover-border-color: #a8341b; --bs-btn-active-bg: #8c2a15; --bs-btn-active-border-color: #8c2a15; }
+
+@media (max-width: 1099.98px) {
+  .request-list .appointment-row { grid-template-columns: 68px minmax(0, 1fr) auto; }
+  .request-actions { justify-content: flex-start; margin-top: 0.5rem; }
+  .schedule-row { grid-template-columns: 104px minmax(0, 1fr) auto; }
+  .schedule-time { grid-row: 1 / 3; align-self: start; }
+  .schedule-reason { grid-column: 2 / -1; grid-row: 2; }
+  .schedule-status { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 479.98px) {
+  .request-list .appointment-row { grid-template-columns: 68px minmax(0, 1fr); }
+  .request-list .appointment-action { grid-column: 1 / -1; }
+  .request-actions { min-width: 0; }
+  .schedule-row { grid-template-columns: 104px minmax(0, 1fr); gap: 0.375rem 0.75rem; }
+  .schedule-time { grid-row: 1 / 4; }
+  .schedule-status { grid-column: 2; grid-row: 3; }
+}

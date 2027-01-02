@@ -1,0 +1,48 @@
+/* App shell shared by patients, doctors and admins: one sidebar, one top bar, one palette. */
+.app-sidebar { width: 252px; flex-shrink: 0; height: 100vh; position: sticky; top: 0; background: var(--ms-ink); transition: width 0.2s ease; }
+.app-sidebar.collapsed { width: 76px; }
+.app-drawer { --bs-offcanvas-width: 288px; --bs-offcanvas-bg: var(--ms-ink); }
+.app-drawer .offcanvas-header { padding: 1rem 1.25rem; }
+.side-body { display: flex; flex-direction: column; height: 100%; color: #b4c2d1; }
+.side-brand { align-items: center; height: 72px; padding-inline: 1.5rem; }
+.side-body .brand, .app-drawer .brand { color: #fff; }
+.side-body .brand-slot, .app-drawer .brand-slot { fill: #fff; }
+.side-body .brand-slot-yours, .app-drawer .brand-slot-yours { fill: #35b5a9; }
+
+.side-nav { flex: 1; flex-direction: column; flex-wrap: nowrap; gap: 4px; padding: 1rem 0.75rem; overflow-y: auto; }
+.side-link {
+  display: flex; align-items: center; gap: 0.875rem; min-height: 46px; padding: 0.625rem 0.875rem; border-radius: 8px;
+  color: #b4c2d1; font-weight: 500; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease;
+}
+.side-link svg { flex-shrink: 0; }
+.side-link:hover, .side-link:focus { background: rgb(255 255 255 / 7%); color: #fff; }
+.side-link.active { background: #fff; color: var(--ms-ink); font-weight: 600; }
+.side-link.active svg { color: var(--ms-teal); }
+.side-link:focus-visible { outline: 3px solid #35b5a9; outline-offset: 2px; box-shadow: none; }
+
+.side-user { display: flex; align-items: center; gap: 0.75rem; margin: 0 1.25rem; padding-block: 1.25rem; border-top: 1px solid rgb(255 255 255 / 14%); font-size: 0.875rem; }
+.side-user strong { display: block; color: #fff; font-size: 0.9375rem; font-weight: 600; }
+.side-user .avatar { background: rgb(255 255 255 / 12%); color: #fff; }
+.collapsed .side-brand, .collapsed .side-link, .collapsed .side-user { justify-content: center; }
+.collapsed .side-brand { padding-inline: 0; }
+
+.app-topbar {
+  position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 0.75rem; min-height: 72px; padding-inline: 2rem;
+  background: #fff; border-bottom: 1px solid var(--ms-line);
+}
+.topbar-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -0.75rem; padding: 0; }
+.topbar-date { color: var(--ms-ink-muted); font-weight: 500; }
+.topbar-account { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.5rem; }
+.topbar-account::after { display: none; }
+.topbar-account .avatar { background: var(--ms-ink); color: #fff; }
+.topbar-menu { min-width: 220px; padding: 0.5rem; border: 1px solid var(--ms-line); border-radius: 12px; box-shadow: 0 12px 32px rgb(12 35 64 / 14%); }
+.topbar-menu .dropdown-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: 8px; color: var(--ms-ink); font-weight: 500; }
+.topbar-menu .dropdown-item:hover, .topbar-menu .dropdown-item:focus { background: var(--ms-mist); color: var(--ms-ink); }
+
+.app-main { padding: 2rem; }
+.app-content { max-width: 1240px; }
+@media (max-width: 767.98px) {
+  .app-topbar { min-height: 64px; padding-inline: 1rem; }
+  .topbar-icon { margin-left: -0.5rem; }
+  .app-main { padding: 1.5rem 1rem; }
+}
